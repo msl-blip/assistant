@@ -526,7 +526,6 @@ const ACTIONS = {
   'tout-effacer'() { message = ''; majMessage(); },
   plus() { const p = $('#plus'); p.hidden = !p.hidden; $('#rail .plus').setAttribute('aria-expanded', String(!p.hidden)); },
   repeter() { etat.historique[0] ? dire(etat.historique[0]) : toast('Aucune phrase à répéter.'); },
-  'dire-vite': el => dire(el.dataset.texte, { histo: false }),   // Oui / Non : sans toucher la phrase en cours
   envoyer() {
     // phrase en cours, sinon la dernière dite ; menu de partage d'Android (WhatsApp, SMS, e-mail…)
     const texte = message.trim() || etat.historique[0];

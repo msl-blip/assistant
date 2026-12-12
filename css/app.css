@@ -336,27 +336,6 @@ body.vue-corps #message { display: none; }
   .grille-mots .ico { font-size: 22px; }
 }
 
-/* ---------- Oui / Non toujours à portée (en tête du rail) ---------- */
-#rail { grid-template-rows: auto 1fr; }
-#rail .rapide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
-#rail .rapide button { flex-direction: row; gap: 8px; min-height: 80px; font-size: 30px; }
-#rail .rapide button span { font-size: 22px; font-weight: 700; }
-#rail .rapide .oui { background: color-mix(in srgb, #2e7d32 35%, var(--surface)); border-color: #43a047; }
-#rail .rapide .non { background: color-mix(in srgb, #c62828 30%, var(--surface)); border-color: #e57373; }
-@media (orientation: portrait) {
-  #rail { grid-template-rows: auto auto auto; }
-}
-@media (max-width: 700px) and (orientation: portrait) {
-  #rail .rapide { gap: 6px; }
-  #rail .rapide button { min-height: 48px; font-size: 22px; }
-  #rail .rapide button span { font-size: 17px; }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  #rail .rapide { gap: 5px; }
-  #rail .rapide button { min-height: 40px; font-size: 16px; gap: 3px; }
-  #rail .rapide button span { font-size: 12px; }
-}
-
 /* ---------- Barre adaptée à l'écran ---------- */
 /* Accueil, Douleur, Historique, Réglages : une phrase touchée est dite tout de suite.
    Sans phrase en cours, la bande du message, Parler et Effacer n'y servent pas : on les masque. */
@@ -369,16 +348,14 @@ body.sans-saisie #rail [data-act="parler"],
 body.sans-saisie #rail [data-act="effacer-mot"],
 body.sans-saisie #rail [data-act="tout-effacer"] { display: none; }
 
-/* Téléphone en portrait : Oui / Parler / Non en gros, puis Effacer mot, Répéter, Envoyer, Urgence,
-   puis une barre d'onglets (Clavier, Historique et Réglages dans « Plus »). */
+/* Téléphone en portrait : une rangée Effacer mot / Parler (plus large) / Répéter / Envoyer / Urgence,
+   puis une barre d'onglets (Clavier, Historique et Réglages dans « Plus »).
+   Pas de boutons Oui / Non : elle répond d'un geste du pouce. */
 @media (max-width: 700px) and (orientation: portrait) {
-  #rail { grid-template-columns: repeat(13, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 8px; padding: 8px 8px 0;
-    grid-template-areas: "o o o o p p p p p n n n n" "e e e e r r r v v v u u u" "t t t t t t t t t t t t t"; }
-  body.sans-saisie #rail { grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-areas: "o o o n n n" "r r v v u u" "t t t t t t"; }
-  #rail .rapide, #rail .cmds { display: contents; }
-  #rail .rapide .oui { grid-area: o; }
-  #rail .rapide .non { grid-area: n; }
+  #rail { grid-template-columns: 1fr 1.4fr 1fr 1fr 1fr; grid-template-rows: auto auto; gap: 6px; padding: 8px 8px 0;
+    grid-template-areas: "e p r v u" "t t t t t"; }
+  body.sans-saisie #rail { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "r v u" "t t t"; }
+  #rail .cmds { display: contents; }
   #rail [data-act="parler"] { grid-area: p; }
   #rail [data-act="effacer-mot"] { grid-area: e; }
   #rail [data-act="repeter"] { grid-area: r; }
@@ -386,14 +363,12 @@ body.sans-saisie #rail [data-act="tout-effacer"] { display: none; }
   #rail [data-act="urgence"] { grid-area: u; }
   #rail .cmds [data-act="tout-effacer"] { display: none; }
 
-  #rail .rapide button, #rail .cmds .parler { min-height: 80px; }
-  #rail .rapide button { flex-direction: column; gap: 0; font-size: 24px; }
-  body.sans-saisie #rail .rapide button { flex-direction: row; gap: 8px; }
-  #rail .rapide button span { font-size: 17px; }
-  #rail .cmds .parler { flex-direction: row; gap: 8px; font-size: 32px; }
-  #rail .cmds .parler span { font-size: 24px; font-weight: 700; }
-  #rail .cmds button { min-height: 64px; font-size: 22px; gap: 0; }
-  #rail .cmds button span { font-size: 14px; font-weight: 700; }
+  #rail .cmds button { min-height: 72px; font-size: 22px; gap: 2px; padding: 2px; }
+  #rail .cmds button span { font-size: 13px; font-weight: 700; }
+  #rail .cmds .parler { font-size: 30px; }
+  #rail .cmds .parler span { font-size: 18px; }
+  body.sans-saisie #rail .cmds button { min-height: 64px; flex-direction: row; gap: 8px; }
+  body.sans-saisie #rail .cmds button span { font-size: 15px; }
   #rail .cmds [data-act="effacer-mot"] { background: var(--surface2); border-color: var(--accent); }
 
   /* barre d'onglets */
@@ -417,8 +392,8 @@ body.sans-saisie #rail [data-act="tout-effacer"] { display: none; }
   #message .tout-effacer span { font-size: 11px; font-weight: 600; line-height: 1.1; text-align: center; }
   #message { padding-right: 6px; }
 
-  #maj { bottom: 250px; }
-  #toast { bottom: 258px; }
+  #maj { bottom: 170px; }
+  #toast { bottom: 178px; }
 }
 
 /* ---------- Mots : catégories et contenu séparés ---------- */
