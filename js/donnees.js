@@ -43,8 +43,8 @@ const CONTENU_INITIAL = {
     ]},
     { id: 'repas', nom: 'Repas', ico: '🍽', phrases: [
       "C'est très bon.", "Je n'aime pas ça.", "Je n'ai plus faim.", 'Encore un peu, s\'il te plaît.',
-      'Peux-tu couper ma viande ?', 'Je voudrais un café.', 'Je voudrais un verre d\'eau.',
-      "C'est trop chaud.", "Ce n'est pas assez salé.",
+      'Peux-tu couper ma viande ?', "Peux-tu m'aider à manger ?", 'Je voudrais un café.', 'Je voudrais un verre d\'eau.',
+      "C'est trop chaud.", "C'est froid.", "Ce n'est pas assez salé.",
     ]},
     { id: 'sorties', nom: 'Sorties', ico: '🚶', phrases: [
       'Je voudrais sortir.', 'Je voudrais rentrer.', 'On peut faire une pause ?',
@@ -68,7 +68,7 @@ const CONTENU_INITIAL = {
   favoris: [],      // phrases épinglées
   icones: {},       // icône choisie par phrase (texte → emoji), prioritaire sur ICONES_DE_BASE
   appris: { mots: {}, suites: {} }, // prédiction : fréquences des mots et des enchaînements
-  migrations: ['tutoiement', 'pas-assez-sale'],  // conversions déjà appliquées aux données
+  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid'],  // conversions déjà appliquées aux données
 };
 
 // Enchaînements fréquents proposés avant tout apprentissage (le mot suivant le plus probable).
@@ -138,7 +138,8 @@ const ICONES_DE_BASE = {
   // Repas
   "C'est très bon.": '😋', "Je n'aime pas ça.": '👎', "Je n'ai plus faim.": '🙅‍♀️',
   "Encore un peu, s'il te plaît.": '➕', 'Peux-tu couper ma viande ?': '🔪',
-  'Je voudrais un café.': '☕', "Je voudrais un verre d'eau.": '💧', "C'est trop chaud.": '🔥',
+  "Peux-tu m'aider à manger ?": '🥄',
+  'Je voudrais un café.': '☕', "Je voudrais un verre d'eau.": '💧', "C'est trop chaud.": '🔥', "C'est froid.": '🧊',
   "Ce n'est pas assez salé.": '🧂',
   // Sorties
   'Je voudrais sortir.': '🌳', 'Je voudrais rentrer.': '🏠', 'On peut faire une pause ?': '⏸️',

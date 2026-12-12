@@ -37,12 +37,23 @@ const MIGRATION_TUTOIEMENT = {
 const MIGRATIONS = [
   ['tutoiement', MIGRATION_TUTOIEMENT],
   ['pas-assez-sale', { "C'est trop salé.": "Ce n'est pas assez salé." }],
+  // ajout : [thème, phrase à insérer, phrase après laquelle l'insérer (sinon à la fin)]
+  ['aider-manger', {}, ['repas', "Peux-tu m'aider à manger ?", 'Peux-tu couper ma viande ?']],
+  ['c-est-froid', {}, ['repas', "C'est froid.", "C'est trop chaud."]],
 ];
 function migrer(e, d) {
   const faites = Array.isArray(d.migrations) ? d.migrations : [];
   const anciennesDonnees = Object.keys(d).length > 0;
-  for (const [nom, table] of MIGRATIONS) {
+  for (const [nom, table, ajout] of MIGRATIONS) {
     if (!anciennesDonnees || faites.includes(nom)) continue;
+    if (ajout) {
+      const [idTheme, phrase, apres] = ajout;
+      const th = e.themes.find(t => t.id === idTheme);
+      if (th && !th.phrases.includes(phrase)) {
+        const i = th.phrases.indexOf(apres);
+        th.phrases.splice(i >= 0 ? i + 1 : th.phrases.length, 0, phrase);
+      }
+    }
     const m = t => table[t] || t;
     e.themes.forEach(th => { th.phrases = th.phrases.map(m); });
     e.historique = e.historique.map(m);
