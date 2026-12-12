@@ -99,7 +99,7 @@ const ONGLETS_MOTS = [
     { m: 'au pied', i: '🦶' }, { m: 'aux jambes', i: '🦵' }, { m: 'ici', i: '👇' }, { m: 'partout', i: '😫' },
   ]},
   { id: 'petits', nom: 'Petits mots', ico: '🔗', c: '#9aa5b1', mots: [
-    { pas: true, m: 'pas', i: '🚫' }, { m: 'encore', i: '🔁' }, { m: 'plus', i: '➕' }, { m: 'très', i: '‼️' },
+    { pas: true, m: 'pas', i: '🚫' }, { m: 'et', i: '&', et: true }, { m: 'encore', i: '🔁' }, { m: 'plus', i: '➕' }, { m: 'très', i: '‼️' },
     { m: 'un peu', i: '🤏' }, { m: 'beaucoup', i: '💯' }, { m: 'avec', i: '🤝', ensuite: 'proches' }, { m: 'pour', i: '🎁' },
     { m: 'oui', i: '👍' }, { m: 'non', i: '👎' }, { m: 'merci', i: '🙏' }, { m: "s'il te plaît", i: '🥺' },
     { m: 'est-ce que', i: '❓', ensuite: 'qui' }, { m: 'quoi', i: '❔' }, { m: 'où', i: '📍', ensuite: 'qui' }, { m: 'qui', i: '👤' },
@@ -156,14 +156,29 @@ function analyserPhrase(texte) {
   const fin = Math.max(texte.lastIndexOf('.'), texte.lastIndexOf('!'), texte.lastIndexOf('?'));
   const avant = texte.slice(0, fin + 1);
   const mots = decouper(texte.slice(fin + 1));
-  let pers = null, genre = 'm', conj = false;
+  let pers = null, genre = 'm', conj = false, attente = null;   // attente : sujet déjà vu avant « et »
+  // deux sujets reliés par « et » : Fabien et Giulia → ils ; Fabien et moi → nous ; Giulia et Cécile → elles
+  const relier = (a, g) => {
+    if (!attente) return;
+    pers = attente.pers === 0 || attente.pers === 3 || a === 0 || a === 3 ? 3 : attente.pers === 1 || attente.pers === 4 || a === 1 || a === 4 ? 4 : 5;
+    genre = attente.genre === 'f' && g === 'f' ? 'f' : 'm';
+    attente = null;
+  };
   mots.forEach((m, i) => {
     const b = m.toLowerCase();
     if (b in PRONOMS_SUJETS && !(i > 0 && mots[i - 1].toLowerCase() === "s'")) {
       pers = PRONOMS_SUJETS[b];
       genre = pers === 0 ? 'f' : (GENRE_PRONOM[b] || 'm');   // « je » : elle-même, au féminin
+      relier(pers, genre);
       conj = false;
-    } else if (PRENOMS.has(m) && !conj) { pers = 2; genre = PRENOMS.get(m); }
+    } else if (PRENOMS.has(m.replace(/,$/, '')) && !conj) {
+      pers = 2; genre = PRENOMS.get(m.replace(/,$/, '')); relier(pers, genre);
+      if (m.endsWith(',')) attente = { pers, genre };   // « Fabien, Giulia et Alessio »
+    }
+    else if (b === 'et' && pers !== null && !conj) attente = { pers, genre };
+    else if (b === 'moi' && attente && !conj) relier(0, 'f');
+    // « je mange et » : le verbe suivant se conjugue aussi (je mange et bois) ; « je veux manger et » : infinitif (et boire)
+    else if (b === 'et' && conj && FORMES_CONJUGUEES.has((mots[i - 1] || '').toLowerCase())) conj = false;
     // « où », « quand »… en début de phrase : le verbe suit directement (où est Fabien)
     else if (pers === null && /^(où|quand|comment|pourquoi|qui|quoi|combien)$/.test(b)) pers = 2;
     else if (pers !== null && FORMES_CONJUGUEES.has(b)) conj = true;
@@ -217,6 +232,7 @@ function nier(mots) {
 
 /* ================= Écran ================= */
 let ongletMots = 'qui';
+let ongletDernierMot = null;   // catégorie du dernier mot ajouté (pour « et »)
 let messageVuMots = '';     // message au dernier affichage de la grille
 const annulationsMots = [];   // pour que « Effacer mot » retire d'un coup ce qu'une case a ajouté
 
@@ -261,13 +277,24 @@ function insererMot(idOnglet, i) {
     else if (a0 === 'de' && (a1 === 'la' || a1 === "l'")) sans = ajout.slice(2);
     if (sans && sans.length) ajout = dernier === 'pas' ? ['de', ...sans] : sans;
   }
-  const mots = elider(e.pas ? nier(ctx.mots) : [...ctx.mots, ...ajout]);
+  // Plusieurs prénoms à la suite : reliés automatiquement (Fabien + Giulia → Fabien et Giulia ;
+  // + Alessio → Fabien, Giulia et Alessio)
+  const base = [...ctx.mots], n = base.length;
+  if (e.nom && n && PRENOMS.has(base[n - 1])) {
+    if (base[n - 2] === 'et' && n >= 3) { base[n - 3] += ','; base.splice(n - 2, 1); }
+    base.push('et');
+  }
+  const mots = elider(e.pas ? nier(ctx.mots) : [...base, ...ajout]);
   const phrase = assembler(mots);
   message = ctx.avant + (ctx.avant && !/\s$/.test(ctx.avant) ? ' ' : '') + phrase + (phrase.endsWith("'") ? '' : ' ');
   annulationsMots.push({ avant: ancien, apres: message });
   if (annulationsMots.length > 50) annulationsMots.shift();
-  // onglet suivant : selon la case choisie
-  if (e.ensuite) ongletMots = e.ensuite;
+  // onglet suivant : selon la case choisie ; après « et », on revient à la catégorie du mot d'avant
+  // (du pain et → Choses ; Fabien et → Mes proches ; je mange et → Actions)
+  const ongletAvant = ongletDernierMot;
+  ongletDernierMot = idOnglet;
+  if (e.et) ongletMots = ongletAvant || 'qui';
+  else if (e.ensuite) ongletMots = e.ensuite;
   else if (e.p || (e.nom && !ctx.conj)) ongletMots = 'actions';
   else if (e.v) ongletMots = e.v[3] || ongletMots;
   else if (e.pas) ongletMots = 'actions';
