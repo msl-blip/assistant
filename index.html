@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101418">
+<title>Parole</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="sombre">
+<div id="app">
+  <!-- Rail de commandes : bord gauche, sous le pouce -->
+  <nav id="rail" aria-label="Commandes">
+    <div class="col">
+      <button class="cmd parler" data-act="parler">🔊<span>Parler</span></button>
+      <button class="cmd" data-act="effacer-mot">⌫<span>Effacer mot</span></button>
+      <button class="cmd" data-act="tout-effacer">✕<span>Tout effacer</span></button>
+      <button class="cmd" data-act="repeter">↻<span>Répéter</span></button>
+      <button class="cmd urgence" data-act="urgence">⚠<span>Urgence</span></button>
+    </div>
+    <div class="col">
+      <button class="nav" data-act="ecran" data-ecran="phrases">💬<span>Phrases</span></button>
+      <button class="nav" data-act="ecran" data-ecran="clavier">⌨<span>Clavier</span></button>
+      <button class="nav" data-act="ecran" data-ecran="douleur">🌡<span>Douleur</span></button>
+      <button class="nav" data-act="ecran" data-ecran="historique">🕘<span>Historique</span></button>
+      <button class="nav" data-act="ecran" data-ecran="reglages">⚙<span>Réglages</span></button>
+    </div>
+  </nav>
+
+  <main id="principal">
+    <div id="message" aria-live="polite"><span id="message-texte"></span><span class="curseur"></span></div>
+    <section id="ecran-phrases" class="ecran"></section>
+    <section id="ecran-clavier" class="ecran">
+      <div id="suggestions"></div>
+      <div id="touches"></div>
+    </section>
+    <section id="ecran-douleur" class="ecran"></section>
+    <section id="ecran-historique" class="ecran"></section>
+    <section id="ecran-reglages" class="ecran"></section>
+  </main>
+</div>
+
+<!-- Écran d'urgence (au-dessus de tout) -->
+<div id="urgence" class="calque" hidden></div>
+
+<div id="toast" hidden></div>
+
+<script src="js/donnees.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
