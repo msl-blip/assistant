@@ -95,7 +95,7 @@ const ONGLETS_MOTS = [
     { m: 'au dos', i: '🔙' }, { m: 'à la hanche', i: '🦴' }, { m: 'à la jambe', i: '🦵' }, { m: 'au genou', i: '🦿' },
     { m: 'au pied', i: '🦶' }, { m: 'aux jambes', i: '🦵' }, { m: 'ici', i: '👇' }, { m: 'partout', i: '😫' },
   ]},
-  { id: 'petits', nom: 'Petits mots', ico: '🧩', c: '#9aa5b1', mots: [
+  { id: 'petits', nom: 'Petits mots', ico: '🔗', c: '#9aa5b1', mots: [
     { pas: true, m: 'pas', i: '🚫' }, { m: 'encore', i: '🔁' }, { m: 'plus', i: '➕' }, { m: 'très', i: '‼️' },
     { m: 'un peu', i: '🤏' }, { m: 'beaucoup', i: '💯' }, { m: 'avec', i: '🤝', ensuite: 'qui' }, { m: 'pour', i: '🎁' },
     { m: 'oui', i: '👍' }, { m: 'non', i: '👎' }, { m: 'merci', i: '🙏' }, { m: "s'il te plaît", i: '🥺' },
@@ -223,13 +223,21 @@ function rendreMots() {
   if (!message.trim() && messageVuMots.trim()) ongletMots = 'qui';
   messageVuMots = message;
   const og = ONGLETS_MOTS.find(o => o.id === ongletMots) || ONGLETS_MOTS[0];
-  $('#ecran-mots').innerHTML = `
+  // les catégories (bande foncée) et les mots (panneau teinté de la couleur de la catégorie ouverte)
+  const ancienneGrille = $('#ecran-mots .grille-mots');
+  const defilement = ancienneGrille && ancienneGrille.dataset.onglet === og.id ? ancienneGrille.scrollTop : 0;
+  $('#ecran-mots').innerHTML = `<div class="mots-cadre" style="--c:${og.c}">
     <div class="onglets-mots">${ONGLETS_MOTS.map(o =>
       `<button class="${o.id === og.id ? 'actif' : ''}" style="--c:${o.c}" data-act="onglet-mots" data-id="${o.id}"><span class="ico">${o.ico}</span><span>${esc(o.nom)}</span></button>`).join('')}</div>
-    <div class="grille-mots">${og.mots.map((e, i) => {
-      const ico = e.i || (e.v && e.v[1]) || '';
-      return `<button style="--c:${og.c}" data-act="mot" data-onglet="${og.id}" data-i="${i}"><span class="ico">${ico}</span><span class="txt">${esc(libelle(e, ctx))}</span></button>`;
-    }).join('')}</div>`;
+    <div class="panneau-mots">
+      <h3 class="titre-mots">${og.ico} ${esc(og.nom)}</h3>
+      <div class="grille-mots" data-onglet="${og.id}">${og.mots.map((e, i) => {
+        const ico = e.i || (e.v && e.v[1]) || '';
+        return `<button style="--c:${og.c}" data-act="mot" data-onglet="${og.id}" data-i="${i}"><span class="ico">${ico}</span><span class="txt">${esc(libelle(e, ctx))}</span></button>`;
+      }).join('')}</div>
+    </div>
+  </div>`;
+  if (defilement) $('#ecran-mots .grille-mots').scrollTop = defilement;   // même catégorie : on garde la position
 }
 
 function choisirOngletMots(id) { ongletMots = id; rendreMots(); }
