@@ -370,7 +370,7 @@ body.sans-saisie #rail [data-act="effacer-mot"],
 body.sans-saisie #rail [data-act="tout-effacer"] { display: none; }
 
 /* Téléphone en portrait : Oui / Parler / Non en gros, puis Effacer mot, Répéter, Envoyer, Urgence,
-   puis une barre d'onglets (Historique et Réglages dans « Plus »). */
+   puis une barre d'onglets (Clavier, Historique et Réglages dans « Plus »). */
 @media (max-width: 700px) and (orientation: portrait) {
   #rail { grid-template-columns: repeat(13, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 8px; padding: 8px 8px 0;
     grid-template-areas: "o o o o p p p p p n n n n" "e e e e r r r v v v u u u" "t t t t t t t t t t t t t"; }
@@ -397,12 +397,12 @@ body.sans-saisie #rail [data-act="tout-effacer"] { display: none; }
   #rail .cmds [data-act="effacer-mot"] { background: var(--surface2); border-color: var(--accent); }
 
   /* barre d'onglets */
-  #rail .navs { grid-area: t; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-flow: row; gap: 4px;
+  #rail .navs { grid-area: t; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; gap: 4px;
     margin: 0 -8px; padding: 6px 6px 10px; background: var(--surface); border-top: 2px solid var(--bord); }
   #rail .navs button { min-height: 56px; background: none; border: 0; color: var(--texte2); font-size: 24px; gap: 2px; }
   #rail .navs button span { font-size: 13px; }
   #rail .navs .nav.actif { background: var(--surface2); color: var(--accent); outline: 0; }
-  #rail .navs [data-ecran="historique"], #rail .navs [data-ecran="reglages"] { display: none; }
+  #rail .navs [data-ecran="clavier"], #rail .navs [data-ecran="historique"], #rail .navs [data-ecran="reglages"] { display: none; }
   #rail .nav.plus { display: flex; }
 
   /* menu « Plus », au-dessus de la barre d'onglets, côté droit */

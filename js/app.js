@@ -253,7 +253,7 @@ function allerEcran(nom) {
   ecranActif = nom;
   document.body.classList.remove('vue-corps');   // remis par rendreDouleur si besoin
   document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === 'ecran-' + nom));
-  document.querySelectorAll('#rail .nav').forEach(b => b.classList.toggle('actif', b.dataset.ecran === nom || (b.dataset.act === 'plus' && ['historique', 'reglages'].includes(nom))));
+  document.querySelectorAll('#rail .nav').forEach(b => b.classList.toggle('actif', b.dataset.ecran === nom || (b.dataset.act === 'plus' && ['clavier', 'historique', 'reglages'].includes(nom))));
   fermerPlus();
   majBarre();
   ({ phrases: rendrePhrases, mots: rendreMots, clavier: rendreClavier, douleur: rendreDouleur, historique: rendreHistorique, reglages: rendreReglages })[nom]();
