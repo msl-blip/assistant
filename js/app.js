@@ -312,7 +312,8 @@ function rendreReglages() {
         <div class="points">${[0, 1, 2, 3].map(i => `<i class="${i < codeSaisi.length ? 'plein' : ''}"></i>`).join('')}</div>
         <div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '✕', 0, '⌫'].map(c =>
           `<button data-act="code" data-c="${c}">${c}</button>`).join('')}</div>
-      </div>`;
+      </div>
+      <p class="version">${texteVersion()}</p>`;
     return;
   }
   if (themeEdite) return rendreEditionTheme();
@@ -385,7 +386,8 @@ function rendreReglages() {
 
     <div class="panneau">
       <h3>À propos</h3>
-      <p class="petit" style="margin:0">Phase 1 · données uniquement sur cette tablette · aucun compte, aucune publicité.<br>
+      <p class="petit" style="margin:0"><b>${texteVersion()}</b><br>
+      Données uniquement sur cet appareil · aucun compte, aucune publicité.<br>
       Dictionnaire de prédiction : FrequencyWords (Hermit Dave), d'après OpenSubtitles, licence CC BY-SA 4.0.</p>
     </div>`;
 }
@@ -651,10 +653,18 @@ ACTIONS['maj-appliquer'] = () => {
 };
 
 async function versionInstallee() {
+  if (!window.caches) return null;               // hors HTTPS : pas de cache, pas de numéro
   const cles = await caches.keys();
   const v = cles.filter(k => /^parole-v\d+$/.test(k)).map(k => +k.split('-v')[1]).sort((a, b) => b - a)[0];
   return v || null;
 }
+// Numéro affiché dans Réglages : celui de la version en cours d'utilisation
+var VERSION_APP = null;
+function texteVersion() { return `Parole · version ${VERSION_APP || '—'}`; }
+versionInstallee().then(v => {
+  VERSION_APP = v;
+  if (ecranActif === 'reglages') rendreReglages();
+}).catch(() => {});
 async function signalerMajTerminee() {
   const v = await versionInstallee();
   if (!v) return;
@@ -674,7 +684,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
       nouveau.addEventListener('statechange', () => {
         if (nouveau.state === 'activated') {
           if (maj) bandeauMaj('✓ Mise à jour prête. Elle s\'appliquera au prochain lancement.', { appliquer: true, duree: 20000 });
-          else { bandeauMaj('✓ Parole fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => v && localStorage.setItem('caa-version', v)); }
+          else { bandeauMaj('✓ Parole fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => { if (v) { localStorage.setItem('caa-version', v); VERSION_APP = v; } }); }
         } else if (nouveau.state === 'redundant') {
           // installation abandonnée (doublon ou réseau coupé) : on masque le bandeau si rien d'autre n'est en cours ;
           // la mise à jour sera retentée plus tard
