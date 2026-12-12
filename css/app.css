@@ -29,7 +29,9 @@ button {
 }
 button.appui { background: var(--accent); color: #000; transform: scale(.97); }
 
-#app { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 100%; height: 100vh; height: 100dvh; }
+/* Collé aux bords réels de la fenêtre (et non à une hauteur calculée) : évite le décalage
+   d'Android après un rechargement de l'application installée. */
+#app { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 100%; position: fixed; inset: 0; }
 body.droitier #app { grid-template-columns: 1fr auto; }
 body.droitier #rail { order: 2; }
 
