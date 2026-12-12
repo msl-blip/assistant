@@ -60,10 +60,10 @@ const VERBES = [
 // Mot simple : { m: 'texte' }. Champ « ensuite » : onglet à afficher après.
 const ONGLETS_MOTS = [
   { id: 'qui', nom: 'Qui', ico: '🙋', c: '#f39c34', mots: [
+    { ouvrir: 'proches', l: 'Mes proches', i: '🫂' },
     { p: 'je', pers: 0, i: '🙋‍♀️' }, { p: 'tu', pers: 1, i: '👉' }, { p: 'il', pers: 2, i: '👨' }, { p: 'elle', pers: 2, i: '👩' },
     { p: 'on', pers: 2, i: '👥' }, { p: 'nous', pers: 3, i: '👫' }, { p: 'vous', pers: 4, i: '👨‍👩‍👧' }, { p: 'ils', pers: 5, i: '👬' },
     { p: 'elles', pers: 5, i: '👭' }, { m: 'me', i: '👈', ensuite: 'actions' }, { m: 'moi', i: '🙋‍♀️' },
-    { ouvrir: 'proches', l: 'Mes proches', i: '🫂' },
   ]},
   // Proches : sous-liste ouverte par la case « Mes proches » de « Qui » (pas dans la colonne des catégories) ;
   // elle peut s'allonger sans limite (le panneau défile)
