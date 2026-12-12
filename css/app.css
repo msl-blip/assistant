@@ -411,6 +411,8 @@ body.clair .onglets-mots { background: #d5dce3; }
 .titre-mots { margin: 0; font-size: 22px; font-weight: 800; color: var(--c); flex: none; }
 body.clair .titre-mots { color: color-mix(in srgb, var(--c) 55%, #000); }
 .grille-mots button { background: var(--surface); }
+/* une catégorie peut dépasser 20 mots (Actions, Proches) : 4 rangées visibles, la suite en faisant glisser */
+.grille-mots { grid-template-rows: none; grid-auto-rows: calc((100% - 3 * var(--ecart)) / 4); overflow-y: auto; overscroll-behavior: contain; }
 
 /* Téléphone en portrait : catégories en colonne à gauche, mots par 3 (on fait glisser pour la suite) */
 @media (max-width: 700px) and (orientation: portrait) {
