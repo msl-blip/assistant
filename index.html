@@ -17,7 +17,7 @@
       <button class="oui" data-act="dire-vite" data-texte="Oui.">👍<span>Oui</span></button>
       <button class="non" data-act="dire-vite" data-texte="Non.">👎<span>Non</span></button>
     </div>
-    <div class="col">
+    <div class="col cmds">
       <button class="cmd parler" data-act="parler">🔊<span>Parler</span></button>
       <button class="cmd" data-act="effacer-mot">⌫<span>Effacer mot</span></button>
       <button class="cmd" data-act="tout-effacer">✕<span>Tout effacer</span></button>
@@ -25,18 +25,25 @@
       <button class="cmd" data-act="envoyer">📤<span>Envoyer</span></button>
       <button class="cmd urgence" data-act="urgence">⚠<span>Urgence</span></button>
     </div>
-    <div class="col">
+    <div class="col navs">
       <button class="nav" data-act="ecran" data-ecran="phrases">🏠<span>Accueil</span></button>
       <button class="nav" data-act="ecran" data-ecran="mots">🧩<span>Mots</span></button>
       <button class="nav" data-act="ecran" data-ecran="clavier">⌨<span>Clavier</span></button>
       <button class="nav" data-act="ecran" data-ecran="douleur">🌡<span>Douleur</span></button>
       <button class="nav" data-act="ecran" data-ecran="historique">🕘<span>Historique</span></button>
       <button class="nav" data-act="ecran" data-ecran="reglages">⚙<span>Réglages</span></button>
+      <button class="nav plus" data-act="plus" aria-expanded="false">⋯<span>Plus</span></button>
     </div>
   </nav>
 
+  <!-- Téléphone : Historique et Réglages, ouverts par « Plus » -->
+  <div id="plus" hidden>
+    <button data-act="ecran" data-ecran="historique">🕘<span>Historique</span></button>
+    <button data-act="ecran" data-ecran="reglages">⚙<span>Réglages</span></button>
+  </div>
+
   <main id="principal">
-    <div id="message" aria-live="polite"><span id="message-texte"></span><span class="curseur"></span></div>
+    <div id="message"><div id="message-zone" aria-live="polite"><span id="message-texte"></span><span class="curseur"></span></div><button class="tout-effacer" data-act="tout-effacer">✕<span>Tout effacer</span></button></div>
     <section id="ecran-phrases" class="ecran"></section>
     <section id="ecran-mots" class="ecran"></section>
     <section id="ecran-clavier" class="ecran">

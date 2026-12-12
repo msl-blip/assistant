@@ -356,3 +356,67 @@ body.vue-corps #message { display: none; }
   #rail .rapide button { min-height: 40px; font-size: 16px; gap: 3px; }
   #rail .rapide button span { font-size: 12px; }
 }
+
+/* ---------- Barre adaptée à l'écran ---------- */
+/* Accueil, Douleur, Historique, Réglages : une phrase touchée est dite tout de suite.
+   Sans phrase en cours, la bande du message, Parler et Effacer n'y servent pas : on les masque. */
+#message { display: flex; align-items: flex-start; gap: 10px; }
+#message-zone { flex: 1; min-width: 0; }
+#message .tout-effacer { display: none; }
+#rail .nav.plus { display: none; }
+body.sans-saisie #message,
+body.sans-saisie #rail [data-act="parler"],
+body.sans-saisie #rail [data-act="effacer-mot"],
+body.sans-saisie #rail [data-act="tout-effacer"] { display: none; }
+
+/* Téléphone en portrait : Oui / Parler / Non en gros, puis Effacer mot, Répéter, Envoyer, Urgence,
+   puis une barre d'onglets (Historique et Réglages dans « Plus »). */
+@media (max-width: 700px) and (orientation: portrait) {
+  #rail { grid-template-columns: repeat(13, minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 8px; padding: 8px 8px 0;
+    grid-template-areas: "o o o o p p p p p n n n n" "e e e e r r r v v v u u u" "t t t t t t t t t t t t t"; }
+  body.sans-saisie #rail { grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas: "o o o n n n" "r r v v u u" "t t t t t t"; }
+  #rail .rapide, #rail .cmds { display: contents; }
+  #rail .rapide .oui { grid-area: o; }
+  #rail .rapide .non { grid-area: n; }
+  #rail [data-act="parler"] { grid-area: p; }
+  #rail [data-act="effacer-mot"] { grid-area: e; }
+  #rail [data-act="repeter"] { grid-area: r; }
+  #rail [data-act="envoyer"] { grid-area: v; }
+  #rail [data-act="urgence"] { grid-area: u; }
+  #rail .cmds [data-act="tout-effacer"] { display: none; }
+
+  #rail .rapide button, #rail .cmds .parler { min-height: 80px; }
+  #rail .rapide button { flex-direction: column; gap: 0; font-size: 24px; }
+  body.sans-saisie #rail .rapide button { flex-direction: row; gap: 8px; }
+  #rail .rapide button span { font-size: 17px; }
+  #rail .cmds .parler { flex-direction: row; gap: 8px; font-size: 32px; }
+  #rail .cmds .parler span { font-size: 24px; font-weight: 700; }
+  #rail .cmds button { min-height: 64px; font-size: 22px; gap: 0; }
+  #rail .cmds button span { font-size: 14px; font-weight: 700; }
+  #rail .cmds [data-act="effacer-mot"] { background: var(--surface2); border-color: var(--accent); }
+
+  /* barre d'onglets */
+  #rail .navs { grid-area: t; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-flow: row; gap: 4px;
+    margin: 0 -8px; padding: 6px 6px 10px; background: var(--surface); border-top: 2px solid var(--bord); }
+  #rail .navs button { min-height: 56px; background: none; border: 0; color: var(--texte2); font-size: 24px; gap: 2px; }
+  #rail .navs button span { font-size: 13px; }
+  #rail .navs .nav.actif { background: var(--surface2); color: var(--accent); outline: 0; }
+  #rail .navs [data-ecran="historique"], #rail .navs [data-ecran="reglages"] { display: none; }
+  #rail .nav.plus { display: flex; }
+
+  /* menu « Plus », au-dessus de la barre d'onglets, côté droit */
+  #plus { position: fixed; right: 8px; bottom: 86px; z-index: 8; display: grid; gap: 8px; padding: 10px;
+    background: var(--surface); border: 2px solid var(--accent); border-radius: var(--rayon); box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  #plus button { min-width: 210px; min-height: 64px; display: flex; align-items: center; gap: 12px; font-size: 26px; }
+  #plus button span { font-size: 19px; font-weight: 600; }
+
+  /* « Tout effacer » au bout de la bande du message, quand une phrase est en cours */
+  body:not(.message-vide) #message .tout-effacer { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center;
+    width: 64px; min-height: 52px; padding: 2px; gap: 0; font-size: 18px; align-self: center; }
+  #message .tout-effacer span { font-size: 11px; font-weight: 600; line-height: 1.1; text-align: center; }
+  #message { padding-right: 6px; }
+
+  #maj { bottom: 250px; }
+  #toast { bottom: 258px; }
+}

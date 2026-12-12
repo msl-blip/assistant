@@ -210,7 +210,16 @@ function majMessage() {
   const m = $('#message'); m.scrollTop = m.scrollHeight;
   if (ecranActif === 'clavier') rendreSuggestions();
   if (ecranActif === 'mots') rendreMots();
+  majBarre();
 }
+// Barre adaptée : sur les écrans où une phrase touchée est dite tout de suite (Accueil, Douleur, Historique,
+// Réglages), la bande du message, Parler et Effacer sont masqués… sauf si une phrase est en cours.
+function majBarre() {
+  const saisie = ecranActif === 'mots' || ecranActif === 'clavier' || message.trim() !== '';
+  document.body.classList.toggle('sans-saisie', !saisie);
+  document.body.classList.toggle('message-vide', !message.trim());
+}
+function fermerPlus() { $('#plus').hidden = true; $('#rail .plus').setAttribute('aria-expanded', 'false'); }
 function motTermine(mot) { if (R().lireChaqueMot && mot) dire(mot, { histo: false }); }
 
 function taper(c) {
@@ -244,7 +253,9 @@ function allerEcran(nom) {
   ecranActif = nom;
   document.body.classList.remove('vue-corps');   // remis par rendreDouleur si besoin
   document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === 'ecran-' + nom));
-  document.querySelectorAll('#rail .nav').forEach(b => b.classList.toggle('actif', b.dataset.ecran === nom));
+  document.querySelectorAll('#rail .nav').forEach(b => b.classList.toggle('actif', b.dataset.ecran === nom || (b.dataset.act === 'plus' && ['historique', 'reglages'].includes(nom))));
+  fermerPlus();
+  majBarre();
   ({ phrases: rendrePhrases, mots: rendreMots, clavier: rendreClavier, douleur: rendreDouleur, historique: rendreHistorique, reglages: rendreReglages })[nom]();
 }
 
@@ -276,7 +287,8 @@ function rendrePhrases() {
       <div class="grille">${th.phrases.map(p => boutonPhrase(p)).join('') || '<p class="vide">Aucune phrase dans ce thème.</p>'}</div>`;
   } else {
     const fav = etat.favoris.length ? `<button class="theme-favoris" data-act="theme" data-id="favoris"><span class="ico">★</span>Favoris</button>` : '';
-    el.innerHTML = `<div class="grille themes">${fav}${etat.themes.map(t =>
+    // « Urgence » n'est pas proposé ici : le bouton rouge de la barre ouvre déjà ces phrases (modifiables dans Réglages)
+    el.innerHTML = `<div class="grille themes">${fav}${etat.themes.filter(t => t.id !== 'urgence').map(t =>
       `<button class="theme-${esc(t.id)}" data-act="theme" data-id="${esc(t.id)}"><span class="ico">${esc(t.ico || '•')}</span>${esc(t.nom)}</button>`).join('')}</div>`;
   }
   el.scrollTop = 0;
@@ -512,6 +524,7 @@ const ACTIONS = {
   mot: el => insererMot(el.dataset.onglet, +el.dataset.i),
   'onglet-mots': el => choisirOngletMots(el.dataset.id),
   'tout-effacer'() { message = ''; majMessage(); },
+  plus() { const p = $('#plus'); p.hidden = !p.hidden; $('#rail .plus').setAttribute('aria-expanded', String(!p.hidden)); },
   repeter() { etat.historique[0] ? dire(etat.historique[0]) : toast('Aucune phrase à répéter.'); },
   'dire-vite': el => dire(el.dataset.texte, { histo: false }),   // Oui / Non : sans toucher la phrase en cours
   envoyer() {
@@ -694,6 +707,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-act]')) e.
 function declencher(el) {
   if (R().vibration && navigator.vibrate) navigator.vibrate(15);
   demanderEcranAllume();
+  if (el.dataset.act !== 'plus') fermerPlus();   // tout autre appui referme le menu « Plus »
   const f = ACTIONS[el.dataset.act];
   if (f) { try { f(el); } catch (err) { console.error(err); toast('Erreur : ' + err.message); } }
 }
