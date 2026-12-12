@@ -175,6 +175,7 @@ function allerEcran(nom) {
   if (ecranActif === 'reglages' && nom !== 'reglages') { deverrouille = false; codeSaisi = ''; themeEdite = null; }
   if (nom === 'phrases' && ecranActif === 'phrases') themeOuvert = null; // 2e appui = retour aux thèmes
   ecranActif = nom;
+  document.body.classList.remove('vue-corps');   // remis par rendreDouleur si besoin
   document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === 'ecran-' + nom));
   document.querySelectorAll('#rail .nav').forEach(b => b.classList.toggle('actif', b.dataset.ecran === nom));
   ({ phrases: rendrePhrases, clavier: rendreClavier, douleur: rendreDouleur, historique: rendreHistorique, reglages: rendreReglages })[nom]();
@@ -239,13 +240,33 @@ const PHRASES_DOULEUR = [
   'La douleur augmente.', 'La douleur diminue.', "C'est une douleur constante.", 'La douleur va et vient.',
   'Ça lance.', 'Ça brûle.', 'Ça serre.', 'Ça pique.', "J'ai besoin d'un antidouleur.", "L'antidouleur ne fait pas effet.",
 ];
+let vueDouleur = 'corps';      // 'corps' (Où ?) ou 'echelle' (Combien ?)
+let vueCorpsTel = 'face';      // téléphone en portrait : une seule vue à la fois
+let zoneChoisie = null;        // { texte, t } : reprise dans la phrase de l'échelle pendant 2 min
+const DUREE_ZONE = 2 * 60 * 1000;
+function zoneRecente() { return zoneChoisie && Date.now() - zoneChoisie.t < DUREE_ZONE ? zoneChoisie.texte : null; }
+
 function rendreDouleur() {
-  $('#ecran-douleur').innerHTML = `
-    <h2>Ma douleur sur 10</h2>
-    <div class="echelle">${COULEURS_DOULEUR.map((c, n) =>
-      `<button style="background:${c}${n >= 9 ? ';color:#fff' : ''}" data-act="douleur" data-n="${n}">${n}</button>`).join('')}</div>
-    <div class="legende"><span>0 : aucune douleur</span><span>5 : moyenne</span><span>10 : insupportable</span></div>
-    <div class="grille">${PHRASES_DOULEUR.map(p => boutonPhrase(p)).join('')}</div>`;
+  const onglet = (v, l) => `<button class="onglet ${vueDouleur === v ? 'actif' : ''}" data-act="vue-douleur" data-vue="${v}">${l}</button>`;
+  const zone = zoneRecente();
+  let contenu;
+  if (vueDouleur === 'corps') {
+    contenu = `
+      <div class="corps vue-${vueCorpsTel}">
+        <figure class="fig-face"><figcaption>De face</figcaption>${svgVue('face', zone)}</figure>
+        <figure class="fig-dos"><figcaption>De dos</figcaption>${svgVue('dos', zone)}</figure>
+      </div>
+      <button class="bascule-vue" data-act="bascule-corps">${vueCorpsTel === 'face' ? '↻ Voir de dos' : '↻ Voir de face'}</button>`;
+  } else {
+    contenu = `
+      ${zone ? `<div class="zone-choisie"><span>Zone : <b>${esc(zone.replace(/^(à la |à l'|au |aux |en )/, ''))}</b> — sera dite avec le chiffre</span><button data-act="oublier-zone">✕ Retirer</button></div>` : ''}
+      <div class="echelle">${COULEURS_DOULEUR.map((c, n) =>
+        `<button style="background:${c}${n >= 9 ? ';color:#fff' : ''}" data-act="douleur" data-n="${n}">${n}</button>`).join('')}</div>
+      <div class="legende"><span>0 : aucune douleur</span><span>5 : moyenne</span><span>10 : insupportable</span></div>
+      <div class="grille">${PHRASES_DOULEUR.map(p => boutonPhrase(p)).join('')}</div>`;
+  }
+  $('#ecran-douleur').innerHTML = `<div class="onglets">${onglet('corps', '📍 Où ?')}${onglet('echelle', '🔢 Combien ?')}</div>${contenu}`;
+  document.body.classList.toggle('vue-corps', vueDouleur === 'corps');
 }
 
 function rendreHistorique() {
@@ -414,9 +435,23 @@ const ACTIONS = {
   },
   suggestion: el => choisirSuggestion(el.dataset.mot),
   douleur(el) {
-    const n = +el.dataset.n;
-    dire(n === 0 ? "Je n'ai pas mal." : `Ma douleur est à ${n} sur 10.`);
+    const n = +el.dataset.n, zone = zoneRecente();
+    if (n === 0) dire(zone ? `Je n'ai plus mal ${zone}.` : "Je n'ai pas mal.");
+    else if (zone) {
+      const debut = zone.replace(/^à la /, 'À la ').replace(/^à l'/, "À l'").replace(/^au /, 'Au ').replace(/^en /, 'En ');
+      dire(`${debut}, ma douleur est à ${n} sur 10.`);
+    } else dire(`Ma douleur est à ${n} sur 10.`);
+    zoneChoisie = null;
+    rendreDouleur();
   },
+  zone(el) {
+    zoneChoisie = { texte: el.dataset.zone, t: Date.now() };
+    dire(`J'ai mal ${el.dataset.zone}.`);
+    rendreDouleur();
+  },
+  'vue-douleur'(el) { vueDouleur = el.dataset.vue; rendreDouleur(); },
+  'bascule-corps'() { vueCorpsTel = vueCorpsTel === 'face' ? 'dos' : 'face'; rendreDouleur(); },
+  'oublier-zone'() { zoneChoisie = null; rendreDouleur(); },
   epingler(el) { basculerFavori(el.dataset.texte); rendreHistorique(); },
 
   code(el) {

@@ -1,9 +1,9 @@
 // Fonctionnement hors ligne : tous les fichiers sont mis en cache à l'installation.
 // À chaque nouvelle version publiée, augmenter VERSION. Les données personnelles
 // (localStorage) ne sont jamais touchées par une mise à jour.
-const VERSION = 'parole-v3';
+const VERSION = 'parole-v4';
 const FICHIERS = [
-  './', 'index.html', 'css/app.css', 'js/donnees.js', 'js/app.js',
+  './', 'index.html', 'css/app.css', 'js/donnees.js', 'js/corps.js', 'js/app.js',
   'data/mots-fr.txt', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
 ];
 
