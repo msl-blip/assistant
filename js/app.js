@@ -678,7 +678,7 @@ function appliquerReglages() {
 /* ================= Mises à jour =================
    1. « Nouvelle version disponible, installation en cours… » (un nouveau service worker s'installe)
    2. « Mise à jour prête ✓ » + bouton Appliquer (sinon appliquée au prochain lancement)
-   3. « Mise à jour terminée ✓ (version N) » au premier lancement de la nouvelle version */
+   (Pas de message quand la nouvelle version est ouverte : le numéro est visible dans Réglages.) */
 let minuterieMaj;
 function bandeauMaj(texte, { appliquer = false, duree = 0 } = {}) {
   $('#maj-texte').textContent = texte;
@@ -710,7 +710,6 @@ async function signalerMajTerminee() {
   const v = await versionInstallee();
   if (!v) return;
   const vue = +localStorage.getItem('caa-version') || 0;
-  if (vue && v > vue) bandeauMaj(`Mise à jour terminée ✓ (version ${v})`, { duree: 8000 });
   localStorage.setItem('caa-version', v);
 }
 
