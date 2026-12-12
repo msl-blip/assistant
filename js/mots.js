@@ -68,11 +68,11 @@ const ONGLETS_MOTS = [
   { id: 'actions', nom: 'Actions', ico: '🏃', c: '#d35fd3', mots: VERBES.slice(0, 20).map(v => ({ v })) },
   { id: 'actions2', nom: 'Actions +', ico: '➕', c: '#d35fd3', mots: VERBES.slice(20).map(v => ({ v })) },
   { id: 'ressentis', nom: 'Ressentis', ico: '😊', c: '#4aa3df', mots: [
-    { m: 'mal', i: '🤕', ensuite: 'corps' }, { m: 'faim', i: '🍽️' }, { m: 'soif', i: '🥤' }, { m: 'froid', i: '🥶' },
-    { m: 'chaud', i: '🥵' }, { m: 'sommeil', i: '😴' }, { m: 'besoin de', i: '🙏', ensuite: 'actions' }, { m: 'envie de', i: '✨', ensuite: 'actions' },
-    { m: 'peur', i: '😨' }, { a: 'fatigué', i: '🥱' }, { a: 'content', i: '😊' }, { a: 'triste', i: '😢' },
+    { m: 'mal', aux: 'avoir', i: '🤕', ensuite: 'corps' }, { m: 'faim', aux: 'avoir', i: '🍽️' }, { m: 'soif', aux: 'avoir', i: '🥤' }, { m: 'froid', aux: 'avoir', i: '🥶' },
+    { m: 'chaud', aux: 'avoir', i: '🥵' }, { m: 'sommeil', aux: 'avoir', i: '😴' }, { m: 'besoin de', aux: 'avoir', i: '🙏', ensuite: 'actions' }, { m: 'envie de', aux: 'avoir', i: '✨', ensuite: 'actions' },
+    { m: 'peur', aux: 'avoir', i: '😨' }, { a: 'fatigué', i: '🥱' }, { a: 'content', i: '😊' }, { a: 'triste', i: '😢' },
     { a: 'malade', i: '🤒' }, { a: 'inquiet', f: 'inquiète', i: '😟' }, { a: 'en colère', inv: true, i: '😠' }, { a: 'heureux', f: 'heureuse', i: '😃' },
-    { m: 'bien', i: '👍' }, { m: 'mieux', i: '📈' }, { m: "d'accord", i: '👌' }, { a: 'prêt', i: '✅' },
+    { m: 'bien', aux: 'aller', i: '👍' }, { m: 'mieux', aux: 'aller', i: '📈' }, { m: "d'accord", aux: 'être', i: '👌' }, { a: 'prêt', i: '✅' },
   ]},
   { id: 'choses', nom: 'Choses', ico: '🍽', c: '#e0c341', mots: [
     { m: "de l'eau", i: '💧' }, { m: 'du café', i: '☕' }, { m: 'du thé', i: '🍵' }, { m: 'à manger', i: '🍽️' },
@@ -169,7 +169,15 @@ function analyserPhrase(texte) {
 }
 
 // Mots à ajouter pour une case de la grille, selon le contexte
+// Ressenti choisi juste après le sujet, sans verbe : on ajoute le verbe qui convient
+// (je + faim → j'ai faim ; je + fatiguée → je suis fatiguée ; je + bien → je vais bien)
 function motsPour(e, ctx) {
+  const aux = e.aux || (e.a ? 'être' : null);
+  const mots = motsSansAux(e, ctx);
+  if (aux && ctx.pers !== null && !ctx.conj) return [conjugaison(VERBES.find(v => v[0] === aux))[ctx.pers], ...mots];
+  return mots;
+}
+function motsSansAux(e, ctx) {
   if (e.p) return [e.p];
   if (e.nom) return [e.nom];
   if (e.v) {
@@ -228,7 +236,16 @@ function insererMot(idOnglet, i) {
   if (!e) return;
   if (e.question) { ongletMots = 'qui'; taper('?'); return; }
   const ancien = message, ctx = analyserPhrase(message);
-  const ajout = motsPour(e, ctx);
+  let ajout = motsPour(e, ctx);
+  // Article partitif après « de » ou « pas » : besoin de + de l'eau → besoin d'eau ; pas + du café → pas de café
+  const dernier = (ctx.mots[ctx.mots.length - 1] || '').toLowerCase();
+  if (['de', "d'", 'pas'].includes(dernier)) {
+    const a0 = (ajout[0] || '').toLowerCase(), a1 = (ajout[1] || '').toLowerCase();
+    let sans = null;
+    if (a0 === 'du' || a0 === 'des') sans = ajout.slice(1);
+    else if (a0 === 'de' && (a1 === 'la' || a1 === "l'")) sans = ajout.slice(2);
+    if (sans && sans.length) ajout = dernier === 'pas' ? ['de', ...sans] : sans;
+  }
   const mots = elider(e.pas ? nier(ctx.mots) : [...ctx.mots, ...ajout]);
   const phrase = assembler(mots);
   message = ctx.avant + (ctx.avant && !/\s$/.test(ctx.avant) ? ' ' : '') + phrase + (phrase.endsWith("'") ? '' : ' ');
