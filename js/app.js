@@ -42,12 +42,16 @@ const MIGRATIONS = [
   ['c-est-froid', {}, ['repas', "C'est froid.", "C'est trop chaud."]],
   // retrait : [thème, phrases à retirer]
   ['sans-oui-non', {}, null, ['conversation', ['Oui.', 'Non.']]],   // désormais en tête du rail
+  // réglages : valeurs remises une fois (l'utilisateur peut les changer ensuite)
+  ['hauteur-1', {}, null, null, { hauteur: 1 }],
+  ['voix-fr-fr', {}, null, null, { voix: '' }],   // voix par défaut : française de France (fr_FR)
 ];
 function migrer(e, d) {
   const faites = Array.isArray(d.migrations) ? d.migrations : [];
   const anciennesDonnees = Object.keys(d).length > 0;
-  for (const [nom, table, ajout, retrait] of MIGRATIONS) {
+  for (const [nom, table, ajout, retrait, reglages] of MIGRATIONS) {
     if (!anciennesDonnees || faites.includes(nom)) continue;
+    if (reglages) Object.assign(e.reglages, reglages);
     if (retrait) {
       const th = e.themes.find(t => t.id === retrait[0]);
       if (th) th.phrases = th.phrases.filter(p => !retrait[1].includes(p));
@@ -114,10 +118,12 @@ function chargerVoix() {
   voixFr = synth.getVoices().filter(v => /^fr/i.test(v.lang));
   if (ecranActif === 'reglages') rendreReglages();
 }
+// Android écrit souvent « fr_FR » (tiret bas) au lieu de « fr-FR »
+const estFrFR = v => v.lang.replace('_', '-').toLowerCase() === 'fr-fr';
 function voixActive() {
   return voixFr.find(v => v.voiceURI === R().voix)
-      || voixFr.find(v => v.localService && v.lang === 'fr-FR')
-      || voixFr.find(v => v.lang === 'fr-FR') || voixFr[0] || null;
+      || voixFr.find(v => v.localService && estFrFR(v))
+      || voixFr.find(estFrFR) || voixFr[0] || null;
 }
 function dire(texte, { histo = true } = {}) {
   texte = (texte || '').trim();
@@ -127,7 +133,7 @@ function dire(texte, { histo = true } = {}) {
   const u = new SpeechSynthesisUtterance(texte);
   const v = voixActive();
   if (v) u.voice = v;
-  u.lang = v ? v.lang : 'fr-FR';
+  u.lang = v ? v.lang.replace('_', '-') : 'fr-FR';
   u.rate = +R().debit; u.pitch = +R().hauteur; u.volume = +R().volume;
   u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') toast('Erreur de voix : ' + e.error); };
   synth.speak(u);

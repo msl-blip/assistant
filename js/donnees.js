@@ -68,7 +68,7 @@ const CONTENU_INITIAL = {
   favoris: [],      // phrases épinglées
   icones: {},       // icône choisie par phrase (texte → emoji), prioritaire sur ICONES_DE_BASE
   appris: { mots: {}, suites: {} }, // prédiction : fréquences des mots et des enchaînements
-  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid', 'sans-oui-non'],  // conversions déjà appliquées aux données
+  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid', 'sans-oui-non', 'hauteur-1', 'voix-fr-fr'],  // conversions déjà appliquées aux données
 };
 
 // Enchaînements fréquents proposés avant tout apprentissage (le mot suivant le plus probable).
