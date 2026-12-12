@@ -1,14 +1,17 @@
 // Fonctionnement hors ligne : tous les fichiers sont mis en cache à l'installation.
 // À chaque nouvelle version publiée, augmenter VERSION. Les données personnelles
 // (localStorage) ne sont jamais touchées par une mise à jour.
-const VERSION = 'parole-v5';
+const VERSION = 'parole-v6';
 const FICHIERS = [
   './', 'index.html', 'css/app.css', 'js/donnees.js', 'js/corps.js', 'js/app.js',
   'data/mots-fr.txt', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  // cache: 'reload' : toujours prendre les fichiers sur le serveur, jamais une ancienne copie du navigateur
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
