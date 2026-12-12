@@ -7,11 +7,11 @@
 }
 body.sombre {
   --fond: #101418; --surface: #1e252c; --surface2: #2a333c; --texte: #ffffff; --texte2: #d0d6dc;
-  --accent: #7cc4ff; --parler: #0b5cad; --urgence: #b00020; --ok: #2e7d32; --bord: #3b4550;
+  --accent: #7cc4ff; --sur-accent: #000000; --parler: #0b5cad; --urgence: #b00020; --ok: #2e7d32; --bord: #3b4550;
 }
 body.clair {
   --fond: #f4f6f8; --surface: #ffffff; --surface2: #e3e8ed; --texte: #000000; --texte2: #2b2f33;
-  --accent: #0b4f8c; --parler: #0b4f8c; --urgence: #a0001c; --ok: #1b5e20; --bord: #b8c2cc;
+  --accent: #0b4f8c; --sur-accent: #ffffff; --parler: #0b4f8c; --urgence: #a0001c; --ok: #1b5e20; --bord: #b8c2cc;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -27,7 +27,7 @@ button {
   min-height: var(--cible); min-width: var(--cible); padding: 8px 12px;
   touch-action: manipulation; cursor: pointer;
 }
-button.appui { background: var(--accent); color: #000; transform: scale(.97); }
+button.appui { background: var(--accent); color: var(--sur-accent); transform: scale(.97); }
 
 /* Collé aux bords réels de la fenêtre (et non à une hauteur calculée) : évite le décalage
    d'Android après un rechargement de l'application installée. */
@@ -90,7 +90,7 @@ h2 { margin: 4px 0; font-size: 26px; color: var(--texte2); font-weight: 600; }
 .ligne { display: flex; gap: var(--ecart); }
 .ligne .dire { flex: 1; text-align: left; font-size: 26px; }
 .ligne .epingle { width: var(--cible); font-size: 34px; flex: none; }
-.ligne .epingle.oui { background: var(--accent); color: #000; }
+.ligne .epingle.oui { background: var(--accent); color: var(--sur-accent); }
 
 /* ---------- Urgence ---------- */
 .calque { position: fixed; inset: 0; z-index: 10; background: #1a0004; display: grid; grid-template-columns: 1fr; padding: 16px; gap: 16px; grid-template-rows: auto 1fr; }
@@ -220,7 +220,7 @@ body.droitier .calque .haut { flex-direction: row-reverse; }
 /* ---------- Douleur : onglets et silhouette (F12) ---------- */
 .onglets { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); flex: none; }
 .onglet { min-height: 72px; font-size: 24px; font-weight: 700; }
-.onglet.actif { background: var(--accent); color: #000; border-color: var(--accent); }
+.onglet.actif { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
 .corps { flex: 1; min-height: 300px; display: flex; gap: var(--ecart); justify-content: center; }
 .corps figure { margin: 0; flex: 1; max-width: 420px; min-height: 0; display: flex; flex-direction: column; align-items: center; }
 .corps figcaption { font-size: 20px; font-weight: 600; color: var(--texte2); }
@@ -286,7 +286,7 @@ body.vue-corps #message { display: none; }
   box-shadow: 0 6px 24px rgba(0,0,0,.45); }
 #maj-texte { flex: 1; }
 #maj button { min-height: 64px; font-size: 18px; font-weight: 600; }
-#maj-appliquer { background: var(--accent); color: #000; border-color: var(--accent); }
+#maj-appliquer { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
 #maj-fermer { min-width: 64px; }
 @media (max-width: 700px) and (orientation: portrait) {
   #maj { left: 6px; right: 6px; bottom: 148px; max-width: none; font-size: 16px; padding: 6px 6px 6px 12px; }
