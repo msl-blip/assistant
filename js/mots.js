@@ -214,11 +214,14 @@ function nier(mots) {
 
 /* ================= Écran ================= */
 let ongletMots = 'qui';
+let messageVuMots = '';     // message au dernier affichage de la grille
 const annulationsMots = [];   // pour que « Effacer mot » retire d'un coup ce qu'une case a ajouté
 
 function rendreMots() {
   const ctx = analyserPhrase(message);
-  if (!ctx.mots.length && !ctx.avant.trim()) ongletMots = 'qui';
+  // retour sur « Qui » seulement au moment où la phrase vient d'être vidée (pas quand on choisit un onglet)
+  if (!message.trim() && messageVuMots.trim()) ongletMots = 'qui';
+  messageVuMots = message;
   const og = ONGLETS_MOTS.find(o => o.id === ongletMots) || ONGLETS_MOTS[0];
   $('#ecran-mots').innerHTML = `
     <div class="onglets-mots">${ONGLETS_MOTS.map(o =>
