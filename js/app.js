@@ -45,6 +45,7 @@ const MIGRATIONS = [
   // réglages : valeurs remises une fois (l'utilisateur peut les changer ensuite)
   ['hauteur-1', {}, null, null, { hauteur: 1 }],
   ['voix-fr-fr', {}, null, null, { voix: '' }],   // voix par défaut : française de France (fr_FR)
+  ['regarder-tv', {}, ['besoins', 'Je veux regarder la TV.', 'Je voudrais être seule un moment.']],
 ];
 function migrer(e, d) {
   const faites = Array.isArray(d.migrations) ? d.migrations : [];

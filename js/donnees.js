@@ -18,7 +18,7 @@ const CONTENU_INITIAL = {
       'Je dois aller aux toilettes.', "J'ai soif.", "J'ai faim.", "J'ai froid.", "J'ai chaud.",
       'Je suis fatiguée, je voudrais me reposer.', 'Je voudrais changer de position.',
       'Peux-tu m\'apporter mes lunettes ?', 'Peux-tu ouvrir la fenêtre ?',
-      'Peux-tu éteindre la lumière ?', 'Je voudrais être seule un moment.',
+      'Peux-tu éteindre la lumière ?', 'Je voudrais être seule un moment.', 'Je veux regarder la TV.',
       'Peux-tu recharger la tablette ?',
     ]},
     { id: 'sante', nom: 'Santé', ico: '🩺', phrases: [
@@ -68,7 +68,7 @@ const CONTENU_INITIAL = {
   favoris: [],      // phrases épinglées
   icones: {},       // icône choisie par phrase (texte → emoji), prioritaire sur ICONES_DE_BASE
   appris: { mots: {}, suites: {} }, // prédiction : fréquences des mots et des enchaînements
-  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid', 'sans-oui-non', 'hauteur-1', 'voix-fr-fr'],  // conversions déjà appliquées aux données
+  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid', 'sans-oui-non', 'hauteur-1', 'voix-fr-fr', 'regarder-tv'],  // conversions déjà appliquées aux données
 };
 
 // Enchaînements fréquents proposés avant tout apprentissage (le mot suivant le plus probable).
@@ -101,6 +101,7 @@ const SUITES_DE_BASE = {
 // Icônes (emoji) des phrases de départ, retrouvées par le texte exact de la phrase.
 // Les icônes choisies ou modifiées dans le mode proche sont dans etat.icones et passent avant.
 const ICONES_DE_BASE = {
+  'Je veux regarder la TV.': '📺',
   // Conversation
   'Oui.': '👍', 'Non.': '👎', 'Je ne sais pas.': '🤷‍♀️', 'Peut-être.': '🤔',
   "Laisse-moi le temps d'écrire.": '⏳', "Tu m'as mal comprise.": '❌',
