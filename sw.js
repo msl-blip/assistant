@@ -1,8 +1,9 @@
 // Fonctionnement hors ligne : tous les fichiers sont mis en cache à l'installation.
-// À chaque nouvelle version publiée, augmenter VERSION. Les données personnelles
-// (localStorage) ne sont jamais touchées par une mise à jour.
-// Nom interne du cache (« parole-vN ») conservé pour la continuité des numéros de version.
-const VERSION = 'parole-v14';
+// À chaque nouvelle version publiée, augmenter NUMERO (version mineure : 1.0 → 1.1 → 1.2…).
+// C'est ce numéro qui s'affiche dans Réglages. Les données personnelles (localStorage)
+// ne sont jamais touchées par une mise à jour.
+const NUMERO = '1.0';
+const VERSION = 'assistant-' + NUMERO;   // nom du cache
 const FICHIERS = [
   './', 'index.html', 'css/app.css', 'js/donnees.js', 'js/corps.js', 'js/app.js',
   'data/mots-fr.txt', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',

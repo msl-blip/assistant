@@ -695,9 +695,14 @@ ACTIONS['maj-appliquer'] = () => {
 
 async function versionInstallee() {
   if (!window.caches) return null;               // hors HTTPS : pas de cache, pas de numéro
-  const cles = await caches.keys();
-  const v = cles.filter(k => /^parole-v\d+$/.test(k)).map(k => +k.split('-v')[1]).sort((a, b) => b - a)[0];
-  return v || null;
+  // caches nommés « assistant-1.0 », « assistant-1.1 »… ; le plus récent l'emporte
+  const nums = (await caches.keys()).map(k => (k.match(/^assistant-(\d+(?:\.\d+)*)$/) || [])[1]).filter(Boolean);
+  const comparer = (a, b) => {
+    const x = a.split('.').map(Number), y = b.split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    return 0;
+  };
+  return nums.sort(comparer).pop() || null;
 }
 // Numéro affiché dans Réglages : celui de la version en cours d'utilisation
 var VERSION_APP = null;
@@ -706,12 +711,6 @@ versionInstallee().then(v => {
   VERSION_APP = v;
   if (ecranActif === 'reglages') rendreReglages();
 }).catch(() => {});
-async function signalerMajTerminee() {
-  const v = await versionInstallee();
-  if (!v) return;
-  const vue = +localStorage.getItem('caa-version') || 0;
-  localStorage.setItem('caa-version', v);
-}
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
   const premiereInstallation = !navigator.serviceWorker.controller;
@@ -724,7 +723,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
       nouveau.addEventListener('statechange', () => {
         if (nouveau.state === 'activated') {
           if (maj) bandeauMaj('✓ Mise à jour prête. Elle s\'appliquera au prochain lancement.', { appliquer: true, duree: 20000 });
-          else { bandeauMaj('✓ Assistant fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => { if (v) { localStorage.setItem('caa-version', v); VERSION_APP = v; } }); }
+          else { bandeauMaj('✓ Assistant fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => { if (v) VERSION_APP = v; }); }
         } else if (nouveau.state === 'redundant') {
           // installation abandonnée (doublon ou réseau coupé) : on masque le bandeau si rien d'autre n'est en cours ;
           // la mise à jour sera retentée plus tard
@@ -742,7 +741,6 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     });
     setInterval(verifier, 30 * 60 * 1000);
   }).catch(e => console.warn('Service worker :', e));
-  signalerMajTerminee();
 }
 
 // Phrase en cours conservée lors d'un « Appliquer maintenant »

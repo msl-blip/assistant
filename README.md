@@ -6,7 +6,7 @@ Elle s'installe depuis Chrome (menu ⋮ › « Installer l'application ») et fo
 
 ## Mise à jour
 
-Modifier les fichiers, augmenter `VERSION` dans `sw.js`, puis publier. La tablette récupère la nouvelle version au lancement suivant, quand elle a du réseau, et l'affiche au lancement d'après. Les données personnelles sont conservées.
+Modifier les fichiers, augmenter `NUMERO` dans `sw.js` (version mineure : 1.0 → 1.1 → 1.2…), puis publier. Ce numéro s'affiche dans Réglages. La tablette récupère la nouvelle version au lancement suivant, quand elle a du réseau, et l'affiche au lancement d'après. Les données personnelles sont conservées.
 
 ## Test en local
 
