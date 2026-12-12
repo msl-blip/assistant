@@ -8,9 +8,49 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').repla
 
 /* ================= Données ================= */
 function copie(o) { return JSON.parse(JSON.stringify(o)); }
+// Passage au tutoiement : phrases de départ d'avant → nouvelles. Seules les phrases restées
+// identiques au contenu de départ sont converties ; celles écrites par un proche ne bougent pas.
+const MIGRATION_TUTOIEMENT = {
+  "Laissez-moi le temps d'écrire.": "Laisse-moi le temps d'écrire.",
+  "Vous m'avez mal comprise.": "Tu m'as mal comprise.",
+  "Pouvez-vous répéter, s'il vous plaît ?": "Peux-tu répéter, s'il te plaît ?",
+  "Attendez, je n'ai pas fini.": "Attends, je n'ai pas fini.",
+  'Je comprends ce que vous dites.': 'Je comprends ce que tu dis.',
+  "Aidez-moi, s'il vous plaît.": "Aide-moi, s'il te plaît.",
+  'Appelez un proche.': 'Appelle un proche.',
+  'Appelez un médecin.': 'Appelle un médecin.',
+  "Pouvez-vous m'apporter mes lunettes ?": "Peux-tu m'apporter mes lunettes ?",
+  'Pouvez-vous ouvrir la fenêtre ?': 'Peux-tu ouvrir la fenêtre ?',
+  'Pouvez-vous éteindre la lumière ?': 'Peux-tu éteindre la lumière ?',
+  'Pouvez-vous recharger la tablette ?': 'Peux-tu recharger la tablette ?',
+  'Je vous aime.': "Je t'aime.",
+  'Ne vous inquiétez pas pour moi.': "Ne t'inquiète pas pour moi.",
+  "S'il vous plaît.": "S'il te plaît.",
+  'Excusez-moi.': 'Excuse-moi.',
+  'Comment allez-vous ?': 'Comment vas-tu ?',
+  'Pouvez-vous appeler ma famille ?': 'Peux-tu appeler ma famille ?',
+  "Encore un peu, s'il vous plaît.": "Encore un peu, s'il te plaît.",
+  'Pouvez-vous couper ma viande ?': 'Peux-tu couper ma viande ?',
+  "Pouvez-vous m'aider à porter ceci ?": "Peux-tu m'aider à porter ceci ?",
+};
+function migrer(e, d) {
+  const faites = Array.isArray(d.migrations) ? d.migrations : [];
+  if (Object.keys(d).length && !faites.includes('tutoiement')) {
+    const m = t => MIGRATION_TUTOIEMENT[t] || t;
+    e.themes.forEach(th => { th.phrases = th.phrases.map(m); });
+    e.historique = e.historique.map(m);
+    e.favoris = e.favoris.map(m);
+    for (const [ancien, nouveau] of Object.entries(MIGRATION_TUTOIEMENT)) {
+      if (ancien in e.icones) { e.icones[nouveau] = e.icones[ancien]; delete e.icones[ancien]; }
+    }
+  }
+  e.migrations = ['tutoiement'];
+  return e;
+}
+
 function fusionner(d) {
   const base = copie(CONTENU_INITIAL);
-  return {
+  return migrer({
     version: base.version,
     themes: Array.isArray(d.themes) ? d.themes : base.themes,
     reglages: { ...base.reglages, ...(d.reglages || {}) },
@@ -18,7 +58,7 @@ function fusionner(d) {
     favoris: Array.isArray(d.favoris) ? d.favoris : [],
     icones: d.icones && typeof d.icones === 'object' ? d.icones : {},
     appris: d.appris && d.appris.mots ? d.appris : base.appris,
-  };
+  }, d);
 }
 function charger() {
   try { const s = localStorage.getItem(CLE); if (s) return fusionner(JSON.parse(s)); } catch (e) { console.error(e); }
@@ -29,6 +69,7 @@ function sauver() {   // enregistrement à chaque modification (fiabilité)
   catch (e) { toast('Enregistrement impossible : ' + e.message); }
 }
 let etat = charger();
+sauver();   // enregistre aussitôt les conversions éventuelles (ex. tutoiement)
 const R = () => etat.reglages;
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
@@ -294,7 +335,7 @@ function rendreHistorique() {
 /* ---------- Urgence ---------- */
 function ouvrirUrgence() {
   const th = etat.themes.find(t => t.id === 'urgence');
-  const phrases = th ? th.phrases : ["J'ai mal.", "Aidez-moi, s'il vous plaît."];
+  const phrases = th ? th.phrases : ["J'ai mal.", "Aide-moi, s'il te plaît."];
   const el = $('#urgence');
   el.innerHTML = `
     <div class="haut"><button class="fermer" data-act="fermer-urgence">✕ Fermer</button><h2>⚠ Urgence</h2></div>
@@ -308,7 +349,7 @@ function rendreReglages() {
   if (!deverrouille) {
     el.innerHTML = `
       <div class="panneau" style="align-self:center;width:min(480px,100%)">
-        <h3 style="text-align:center">Mode proche : entrez le code</h3>
+        <h3 style="text-align:center">Mode proche : entre le code</h3>
         <div class="points">${[0, 1, 2, 3].map(i => `<i class="${i < codeSaisi.length ? 'plein' : ''}"></i>`).join('')}</div>
         <div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '✕', 0, '⌫'].map(c =>
           `<button data-act="code" data-c="${c}">${c}</button>`).join('')}</div>
@@ -381,7 +422,7 @@ function rendreReglages() {
         <input class="texte" id="nouveau-code" inputmode="numeric" maxlength="4" placeholder="Nouveau code à 4 chiffres">
         <button data-act="changer-code">Changer</button>
       </div>
-      ${r.code === '0000' ? '<p class="petit" style="margin:0">⚠ Le code est encore 0000 : pensez à le changer.</p>' : ''}
+      ${r.code === '0000' ? '<p class="petit" style="margin:0">⚠ Le code est encore 0000 : pense à le changer.</p>' : ''}
     </div>
 
     <div class="panneau">
@@ -428,7 +469,7 @@ function deplacer(liste, i, d) {
 /* ================= Actions ================= */
 const ACTIONS = {
   parler() {
-    if (!message.trim()) return toast('Écrivez ou choisissez une phrase.');
+    if (!message.trim()) return toast('Écris ou choisis une phrase.');
     apprendre(message);
     dire(message);
     if (R().effacerApresParler) { message = ''; majMessage(); }
@@ -497,7 +538,7 @@ const ACTIONS = {
   },
   'theme-ajouter'() {
     const nom = $('#nouveau-theme').value.trim();
-    if (!nom) return toast('Donnez un nom au thème.');
+    if (!nom) return toast('Donne un nom au thème.');
     etat.themes.push({ id: 't' + Date.now(), nom, ico: '•', phrases: [] });
     sauver(); themeEdite = etat.themes.length - 1; rendreReglages();
   },
@@ -510,14 +551,14 @@ const ACTIONS = {
   },
   'phrase-ajouter'() {
     const p = $('#nouvelle-phrase').value.trim();
-    if (!p) return toast('Écrivez la phrase à ajouter.');
+    if (!p) return toast('Écris la phrase à ajouter.');
     etat.themes[themeEdite].phrases.push(p); sauver(); rendreReglages();
     setTimeout(() => $('#nouvelle-phrase')?.focus(), 50);
   },
 
   exporter() {
     const d = new Date(), z = n => String(n).padStart(2, '0');
-    const nom = `sauvegarde-parole-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`;
+    const nom = `sauvegarde-assistant-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`;
     const blob = new Blob([JSON.stringify(etat, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = nom;
@@ -660,7 +701,7 @@ async function versionInstallee() {
 }
 // Numéro affiché dans Réglages : celui de la version en cours d'utilisation
 var VERSION_APP = null;
-function texteVersion() { return `Parole · version ${VERSION_APP || '—'}`; }
+function texteVersion() { return `Assistant · version ${VERSION_APP || '—'}`; }
 versionInstallee().then(v => {
   VERSION_APP = v;
   if (ecranActif === 'reglages') rendreReglages();
@@ -684,7 +725,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
       nouveau.addEventListener('statechange', () => {
         if (nouveau.state === 'activated') {
           if (maj) bandeauMaj('✓ Mise à jour prête. Elle s\'appliquera au prochain lancement.', { appliquer: true, duree: 20000 });
-          else { bandeauMaj('✓ Parole fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => { if (v) { localStorage.setItem('caa-version', v); VERSION_APP = v; } }); }
+          else { bandeauMaj('✓ Assistant fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => { if (v) { localStorage.setItem('caa-version', v); VERSION_APP = v; } }); }
         } else if (nouveau.state === 'redundant') {
           // installation abandonnée (doublon ou réseau coupé) : on masque le bandeau si rien d'autre n'est en cours ;
           // la mise à jour sera retentée plus tard

@@ -1,6 +1,6 @@
 {
-  "name": "Parole",
-  "short_name": "Parole",
+  "name": "Assistant",
+  "short_name": "Assistant",
   "description": "Communication à voix haute, d'une seule main, hors ligne.",
   "lang": "fr",
   "start_url": "./",

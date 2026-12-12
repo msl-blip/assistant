@@ -5,21 +5,21 @@ const CONTENU_INITIAL = {
   themes: [
     { id: 'conversation', nom: 'Conversation', ico: '💬', phrases: [
       'Oui.', 'Non.', 'Je ne sais pas.', 'Peut-être.',
-      "Laissez-moi le temps d'écrire.", "Vous m'avez mal comprise.",
-      'Pouvez-vous répéter, s\'il vous plaît ?', "Attendez, je n'ai pas fini.",
-      'Je comprends ce que vous dites.', 'Je ne peux pas parler, j\'utilise cette tablette.',
+      "Laisse-moi le temps d'écrire.", "Tu m'as mal comprise.",
+      'Peux-tu répéter, s\'il te plaît ?', "Attends, je n'ai pas fini.",
+      'Je comprends ce que tu dis.', 'Je ne peux pas parler, j\'utilise cette tablette.',
     ]},
     { id: 'urgence', nom: 'Urgence', ico: '⚠', phrases: [
-      "J'ai mal.", 'Aidez-moi, s\'il vous plaît.', 'Appelez un proche.',
-      "Je ne peux pas parler, j'utilise cette tablette.", 'Appelez un médecin.',
+      "J'ai mal.", 'Aide-moi, s\'il te plaît.', 'Appelle un proche.',
+      "Je ne peux pas parler, j'utilise cette tablette.", 'Appelle un médecin.',
       "Je n'arrive pas à respirer.", 'Je me sens très mal.', 'Je suis tombée.',
     ]},
     { id: 'besoins', nom: 'Besoins', ico: '🙋', phrases: [
       'Je dois aller aux toilettes.', "J'ai soif.", "J'ai faim.", "J'ai froid.", "J'ai chaud.",
       'Je suis fatiguée, je voudrais me reposer.', 'Je voudrais changer de position.',
-      'Pouvez-vous m\'apporter mes lunettes ?', 'Pouvez-vous ouvrir la fenêtre ?',
-      'Pouvez-vous éteindre la lumière ?', 'Je voudrais être seule un moment.',
-      'Pouvez-vous recharger la tablette ?',
+      'Peux-tu m\'apporter mes lunettes ?', 'Peux-tu ouvrir la fenêtre ?',
+      'Peux-tu éteindre la lumière ?', 'Je voudrais être seule un moment.',
+      'Peux-tu recharger la tablette ?',
     ]},
     { id: 'sante', nom: 'Santé', ico: '🩺', phrases: [
       "J'ai mal à la tête.", "J'ai mal au ventre.", "J'ai la nausée.", "J'ai des vertiges.",
@@ -29,27 +29,27 @@ const CONTENU_INITIAL = {
     ]},
     { id: 'emotions', nom: 'Émotions', ico: '🙂', phrases: [
       'Je suis contente.', 'Je suis triste.', 'Je suis inquiète.', 'Je suis en colère.',
-      "J'en ai assez.", 'Je suis découragée.', 'Ça me fait plaisir.', 'Je vous aime.',
-      'Merci d\'être là.', 'Ne vous inquiétez pas pour moi.',
+      "J'en ai assez.", 'Je suis découragée.', 'Ça me fait plaisir.', "Je t'aime.",
+      'Merci d\'être là.', "Ne t'inquiète pas pour moi.",
     ]},
     { id: 'politesse', nom: 'Politesse', ico: '🤝', phrases: [
-      'Bonjour.', 'Bonsoir.', 'Au revoir.', 'Merci beaucoup.', "S'il vous plaît.",
-      'Excusez-moi.', 'Bonne journée.', 'Enchantée.', 'Comment allez-vous ?', 'À bientôt.',
+      'Bonjour.', 'Bonsoir.', 'Au revoir.', 'Merci beaucoup.', "S'il te plaît.",
+      'Excuse-moi.', 'Bonne journée.', 'Enchantée.', 'Comment vas-tu ?', 'À bientôt.',
     ]},
     { id: 'personnes', nom: 'Personnes', ico: '👥', phrases: [
-      'Je voudrais voir ma famille.', 'Pouvez-vous appeler ma famille ?',
+      'Je voudrais voir ma famille.', 'Peux-tu appeler ma famille ?',
       'Je voudrais parler à l\'infirmière.', 'Je voudrais voir l\'orthophoniste.',
       'Qui est venu me voir ?', 'Quand vient la prochaine visite ?',
     ]},
     { id: 'repas', nom: 'Repas', ico: '🍽', phrases: [
-      "C'est très bon.", "Je n'aime pas ça.", "Je n'ai plus faim.", 'Encore un peu, s\'il vous plaît.',
-      'Pouvez-vous couper ma viande ?', 'Je voudrais un café.', 'Je voudrais un verre d\'eau.',
+      "C'est très bon.", "Je n'aime pas ça.", "Je n'ai plus faim.", 'Encore un peu, s\'il te plaît.',
+      'Peux-tu couper ma viande ?', 'Je voudrais un café.', 'Je voudrais un verre d\'eau.',
       "C'est trop chaud.", "C'est trop salé.",
     ]},
     { id: 'sorties', nom: 'Sorties', ico: '🚶', phrases: [
       'Je voudrais sortir.', 'Je voudrais rentrer.', 'On peut faire une pause ?',
       'Je voudrais m\'asseoir.', 'Où sont les toilettes ?', 'Combien ça coûte ?',
-      'Je voudrais payer par carte.', 'Pouvez-vous m\'aider à porter ceci ?',
+      'Je voudrais payer par carte.', 'Peux-tu m\'aider à porter ceci ?',
     ]},
   ],
   reglages: {
@@ -68,19 +68,21 @@ const CONTENU_INITIAL = {
   favoris: [],      // phrases épinglées
   icones: {},       // icône choisie par phrase (texte → emoji), prioritaire sur ICONES_DE_BASE
   appris: { mots: {}, suites: {} }, // prédiction : fréquences des mots et des enchaînements
+  migrations: ['tutoiement'],     // conversions déjà appliquées aux données
 };
 
 // Enchaînements fréquents proposés avant tout apprentissage (le mot suivant le plus probable).
 // Ce qu'elle tape ensuite prend vite le dessus.
 const SUITES_DE_BASE = {
-  '^': ['je', "j'", 'vous', 'pouvez', 'est-ce', 'merci', 'oui', 'non', "c'", 'il'],
+  '^': ['je', "j'", 'tu', 'peux', 'est-ce', 'merci', 'oui', 'non', "c'", 'il'],
   "j'": ['ai', 'aimerais', 'aime', 'étais', 'espère', 'arrive', 'avais'],
-  'je': ['suis', 'voudrais', 'veux', 'ne', 'vais', 'peux', 'sais', 'me', 'vous'],
+  'je': ['suis', 'voudrais', 'veux', 'ne', 'vais', 'peux', 'sais', 'me', "t'aime"],
   'ne': ['peux', 'sais', 'veux', 'suis', 'comprends', 'pas'],
   "n'": ['ai', 'arrive', 'est', 'aime'],
   'pas': ['de', 'le', 'la', 'bien', 'encore', 'mal'],
-  'vous': ['pouvez', 'êtes', 'avez', 'voulez', 'remercie', 'plaît'],
-  'pouvez': ['vous', 'me', "m'"],
+  'tu': ['peux', 'es', 'as', 'veux', 'sais', 'me'],
+  'peux': ['tu', 'me', "m'"],
+  'te': ['plaît', 'remercie'],
   'suis': ['fatiguée', 'contente', 'bien', 'désolée', 'triste', 'inquiète'],
   'ai': ['mal', 'besoin', 'faim', 'soif', 'froid', 'chaud', 'envie'],
   'mal': ['à', 'au', 'aux', 'dormi'],
@@ -101,19 +103,19 @@ const SUITES_DE_BASE = {
 const ICONES_DE_BASE = {
   // Conversation
   'Oui.': '👍', 'Non.': '👎', 'Je ne sais pas.': '🤷‍♀️', 'Peut-être.': '🤔',
-  "Laissez-moi le temps d'écrire.": '⏳', "Vous m'avez mal comprise.": '❌',
-  "Pouvez-vous répéter, s'il vous plaît ?": '🔁', "Attendez, je n'ai pas fini.": '✋',
-  'Je comprends ce que vous dites.': '👌', "Je ne peux pas parler, j'utilise cette tablette.": '📱',
+  "Laisse-moi le temps d'écrire.": '⏳', "Tu m'as mal comprise.": '❌',
+  "Peux-tu répéter, s'il te plaît ?": '🔁', "Attends, je n'ai pas fini.": '✋',
+  'Je comprends ce que tu dis.': '👌', "Je ne peux pas parler, j'utilise cette tablette.": '📱',
   // Urgence
-  "J'ai mal.": '🤕', "Aidez-moi, s'il vous plaît.": '🆘', 'Appelez un proche.': '📞',
-  'Appelez un médecin.': '🩺', "Je n'arrive pas à respirer.": '🫁', 'Je me sens très mal.': '🥴',
+  "J'ai mal.": '🤕', "Aide-moi, s'il te plaît.": '🆘', 'Appelle un proche.': '📞',
+  'Appelle un médecin.': '🩺', "Je n'arrive pas à respirer.": '🫁', 'Je me sens très mal.': '🥴',
   'Je suis tombée.': '⚠️',
   // Besoins
   'Je dois aller aux toilettes.': '🚻', "J'ai soif.": '🥤', "J'ai faim.": '🍽️', "J'ai froid.": '🥶',
   "J'ai chaud.": '🥵', 'Je suis fatiguée, je voudrais me reposer.': '😴',
-  'Je voudrais changer de position.': '🛏️', "Pouvez-vous m'apporter mes lunettes ?": '👓',
-  'Pouvez-vous ouvrir la fenêtre ?': '🪟', 'Pouvez-vous éteindre la lumière ?': '💡',
-  'Je voudrais être seule un moment.': '🚪', 'Pouvez-vous recharger la tablette ?': '🔌',
+  'Je voudrais changer de position.': '🛏️', "Peux-tu m'apporter mes lunettes ?": '👓',
+  'Peux-tu ouvrir la fenêtre ?': '🪟', 'Peux-tu éteindre la lumière ?': '💡',
+  'Je voudrais être seule un moment.': '🚪', 'Peux-tu recharger la tablette ?': '🔌',
   // Santé
   "J'ai mal à la tête.": '🤕', "J'ai mal au ventre.": '😣', "J'ai la nausée.": '🤢',
   "J'ai des vertiges.": '😵‍💫', "Je n'ai pas pris mes médicaments.": '💊',
@@ -123,25 +125,25 @@ const ICONES_DE_BASE = {
   // Émotions
   'Je suis contente.': '😊', 'Je suis triste.': '😢', 'Je suis inquiète.': '😟',
   'Je suis en colère.': '😠', "J'en ai assez.": '😤', 'Je suis découragée.': '😞',
-  'Ça me fait plaisir.': '😃', 'Je vous aime.': '❤️', "Merci d'être là.": '🤗',
-  'Ne vous inquiétez pas pour moi.': '🙂',
+  'Ça me fait plaisir.': '😃', "Je t'aime.": '❤️', "Merci d'être là.": '🤗',
+  "Ne t'inquiète pas pour moi.": '🙂',
   // Politesse
   'Bonjour.': '👋', 'Bonsoir.': '🌙', 'Au revoir.': '👋', 'Merci beaucoup.': '🙏',
-  "S'il vous plaît.": '🙏', 'Excusez-moi.': '🙇‍♀️', 'Bonne journée.': '☀️', 'Enchantée.': '🤝',
-  'Comment allez-vous ?': '💬', 'À bientôt.': '👋',
+  "S'il te plaît.": '🙏', 'Excuse-moi.': '🙇‍♀️', 'Bonne journée.': '☀️', 'Enchantée.': '🤝',
+  'Comment vas-tu ?': '💬', 'À bientôt.': '👋',
   // Personnes
-  'Je voudrais voir ma famille.': '👨‍👩‍👧', 'Pouvez-vous appeler ma famille ?': '📞',
+  'Je voudrais voir ma famille.': '👨‍👩‍👧', 'Peux-tu appeler ma famille ?': '📞',
   "Je voudrais parler à l'infirmière.": '👩‍⚕️', "Je voudrais voir l'orthophoniste.": '🗣️',
   'Qui est venu me voir ?': '❓', 'Quand vient la prochaine visite ?': '📅',
   // Repas
   "C'est très bon.": '😋', "Je n'aime pas ça.": '👎', "Je n'ai plus faim.": '🙅‍♀️',
-  "Encore un peu, s'il vous plaît.": '➕', 'Pouvez-vous couper ma viande ?': '🔪',
+  "Encore un peu, s'il te plaît.": '➕', 'Peux-tu couper ma viande ?': '🔪',
   'Je voudrais un café.': '☕', "Je voudrais un verre d'eau.": '💧', "C'est trop chaud.": '🔥',
   "C'est trop salé.": '🧂',
   // Sorties
   'Je voudrais sortir.': '🌳', 'Je voudrais rentrer.': '🏠', 'On peut faire une pause ?': '⏸️',
   "Je voudrais m'asseoir.": '🪑', 'Où sont les toilettes ?': '🚻', 'Combien ça coûte ?': '💶',
-  'Je voudrais payer par carte.': '💳', "Pouvez-vous m'aider à porter ceci ?": '🛍️',
+  'Je voudrais payer par carte.': '💳', "Peux-tu m'aider à porter ceci ?": '🛍️',
   // Douleur (écran Douleur › Combien ?)
   'La douleur augmente.': '📈', 'La douleur diminue.': '📉', "C'est une douleur constante.": '➖',
   'La douleur va et vient.': '🔄', 'Ça lance.': '⚡', 'Ça brûle.': '🔥', 'Ça serre.': '🗜️',

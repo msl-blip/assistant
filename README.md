@@ -1,4 +1,4 @@
-# Parole
+# Assistant
 
 Application de communication (CAA) pour tablette Android : parler à voix haute, vite, d'une seule main, sans connexion internet.
 
