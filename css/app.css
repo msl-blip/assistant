@@ -276,3 +276,22 @@ body.vue-corps #message { display: none; }
   .edit-ligne.avec-ico { grid-template-columns: 48px 1fr repeat(4, 44px); }
   .ico-champ { font-size: 22px !important; }
 }
+
+/* ---------- Bandeau de mise à jour ---------- */
+#maj { position: fixed; right: 16px; bottom: 16px; z-index: 9; max-width: min(640px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; font-size: 20px;
+  background: var(--surface2); color: var(--texte); border: 2px solid var(--accent); border-radius: var(--rayon);
+  box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#maj-texte { flex: 1; }
+#maj button { min-height: 64px; font-size: 18px; font-weight: 600; }
+#maj-appliquer { background: var(--accent); color: #000; border-color: var(--accent); }
+#maj-fermer { min-width: 64px; }
+@media (max-width: 700px) and (orientation: portrait) {
+  #maj { left: 6px; right: 6px; bottom: 148px; max-width: none; font-size: 16px; padding: 6px 6px 6px 12px; }
+  #maj button { min-height: 48px; font-size: 15px; }
+  #maj-fermer { min-width: 48px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #maj { bottom: 6px; right: 6px; font-size: 16px; padding: 6px 6px 6px 12px; }
+  #maj button { min-height: 44px; font-size: 15px; }
+}

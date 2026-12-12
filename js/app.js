@@ -632,9 +632,71 @@ function appliquerReglages() {
   demanderEcranAllume();
 }
 
-if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker :', e));
+/* ================= Mises à jour =================
+   1. « Nouvelle version disponible, installation en cours… » (un nouveau service worker s'installe)
+   2. « Mise à jour prête ✓ » + bouton Appliquer (sinon appliquée au prochain lancement)
+   3. « Mise à jour terminée ✓ (version N) » au premier lancement de la nouvelle version */
+let minuterieMaj;
+function bandeauMaj(texte, { appliquer = false, duree = 0 } = {}) {
+  $('#maj-texte').textContent = texte;
+  $('#maj-appliquer').hidden = !appliquer;
+  $('#maj').hidden = false;
+  clearTimeout(minuterieMaj);
+  if (duree) minuterieMaj = setTimeout(() => { $('#maj').hidden = true; }, duree);
 }
+ACTIONS['maj-fermer'] = () => { $('#maj').hidden = true; };
+ACTIONS['maj-appliquer'] = () => {
+  try { sessionStorage.setItem('caa-message', message); } catch (e) { /* sans gravité */ }
+  location.reload();
+};
+
+async function versionInstallee() {
+  const cles = await caches.keys();
+  const v = cles.filter(k => /^parole-v\d+$/.test(k)).map(k => +k.split('-v')[1]).sort((a, b) => b - a)[0];
+  return v || null;
+}
+async function signalerMajTerminee() {
+  const v = await versionInstallee();
+  if (!v) return;
+  const vue = +localStorage.getItem('caa-version') || 0;
+  if (vue && v > vue) bandeauMaj(`Mise à jour terminée ✓ (version ${v})`, { duree: 8000 });
+  localStorage.setItem('caa-version', v);
+}
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  const premiereInstallation = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const nouveau = reg.installing;
+      if (!nouveau) return;
+      const maj = !premiereInstallation || !!navigator.serviceWorker.controller;
+      bandeauMaj(maj ? '🔄 Nouvelle version disponible, installation en cours…' : '⬇ Préparation du mode hors ligne…');
+      nouveau.addEventListener('statechange', () => {
+        if (nouveau.state === 'activated') {
+          if (maj) bandeauMaj('✓ Mise à jour prête. Elle s\'appliquera au prochain lancement.', { appliquer: true, duree: 20000 });
+          else { bandeauMaj('✓ Parole fonctionne maintenant sans internet.', { duree: 6000 }); versionInstallee().then(v => v && localStorage.setItem('caa-version', v)); }
+        } else if (nouveau.state === 'redundant') {
+          // installation abandonnée (doublon ou réseau coupé) : on masque le bandeau si rien d'autre n'est en cours ;
+          // la mise à jour sera retentée plus tard
+          setTimeout(() => {
+            if (!reg.installing && $('#maj-texte').textContent.startsWith('🔄')) $('#maj').hidden = true;
+          }, 2000);
+        }
+      });
+    });
+    // Recherche de mise à jour : au retour dans l'appli (au plus toutes les 5 min) et toutes les 30 min
+    let derniereVerif = Date.now();
+    const verifier = () => { if (navigator.onLine) { derniereVerif = Date.now(); reg.update().catch(() => {}); } };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - derniereVerif > 5 * 60 * 1000) verifier();
+    });
+    setInterval(verifier, 30 * 60 * 1000);
+  }).catch(e => console.warn('Service worker :', e));
+  signalerMajTerminee();
+}
+
+// Phrase en cours conservée lors d'un « Appliquer maintenant »
+try { const m = sessionStorage.getItem('caa-message'); if (m) { message = m; sessionStorage.removeItem('caa-message'); } } catch (e) { /* sans gravité */ }
 
 appliquerReglages();
 allerEcran('phrases');

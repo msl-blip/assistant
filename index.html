@@ -47,6 +47,13 @@
 
 <div id="toast" hidden></div>
 
+<!-- Bandeau de mise à jour (non bloquant) -->
+<div id="maj" hidden role="status" aria-live="polite">
+  <span id="maj-texte"></span>
+  <button id="maj-appliquer" data-act="maj-appliquer" hidden>Appliquer maintenant</button>
+  <button id="maj-fermer" data-act="maj-fermer" aria-label="Fermer">✕</button>
+</div>
+
 <script src="js/donnees.js"></script>
 <script src="js/corps.js"></script>
 <script src="js/app.js"></script>
