@@ -263,3 +263,16 @@ body.vue-corps #message { display: none; }
 @media (max-height: 500px) and (orientation: landscape) {
   .corps { flex: none; height: 440px; }
 }
+
+/* ---------- Icônes (emoji) des phrases ---------- */
+.ligne .dire, .calque .grille-urgence button { display: flex; align-items: center; gap: 14px; }
+.ligne .dire .ico { font-size: 32px; flex: none; }
+.calque .grille-urgence button .ico { font-size: 40px; flex: none; }
+.edit-ligne.avec-ico { grid-template-columns: 72px 1fr repeat(4, var(--cible)); }
+.ico-champ { text-align: center; font-size: 28px !important; padding: 4px !important; }
+@media (max-width: 700px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .ligne .dire .ico { font-size: 24px; }
+  .calque .grille-urgence button .ico { font-size: 28px; }
+  .edit-ligne.avec-ico { grid-template-columns: 48px 1fr repeat(4, 44px); }
+  .ico-champ { font-size: 22px !important; }
+}

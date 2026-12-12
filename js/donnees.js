@@ -66,6 +66,7 @@ const CONTENU_INITIAL = {
   },
   historique: [],   // 20 dernières phrases dites (F9)
   favoris: [],      // phrases épinglées
+  icones: {},       // icône choisie par phrase (texte → emoji), prioritaire sur ICONES_DE_BASE
   appris: { mots: {}, suites: {} }, // prédiction : fréquences des mots et des enchaînements
 };
 
@@ -93,4 +94,56 @@ const SUITES_DE_BASE = {
   'merci': ['beaucoup', 'pour'],
   'aller': ['aux', 'à', 'dormir', 'me'],
   'aux': ['toilettes', 'jambes', 'pieds'],
+};
+
+// Icônes (emoji) des phrases de départ, retrouvées par le texte exact de la phrase.
+// Les icônes choisies ou modifiées dans le mode proche sont dans etat.icones et passent avant.
+const ICONES_DE_BASE = {
+  // Conversation
+  'Oui.': '👍', 'Non.': '👎', 'Je ne sais pas.': '🤷‍♀️', 'Peut-être.': '🤔',
+  "Laissez-moi le temps d'écrire.": '⏳', "Vous m'avez mal comprise.": '❌',
+  "Pouvez-vous répéter, s'il vous plaît ?": '🔁', "Attendez, je n'ai pas fini.": '✋',
+  'Je comprends ce que vous dites.': '👌', "Je ne peux pas parler, j'utilise cette tablette.": '📱',
+  // Urgence
+  "J'ai mal.": '🤕', "Aidez-moi, s'il vous plaît.": '🆘', 'Appelez un proche.': '📞',
+  'Appelez un médecin.': '🩺', "Je n'arrive pas à respirer.": '🫁', 'Je me sens très mal.': '🥴',
+  'Je suis tombée.': '⚠️',
+  // Besoins
+  'Je dois aller aux toilettes.': '🚻', "J'ai soif.": '🥤', "J'ai faim.": '🍽️', "J'ai froid.": '🥶',
+  "J'ai chaud.": '🥵', 'Je suis fatiguée, je voudrais me reposer.': '😴',
+  'Je voudrais changer de position.': '🛏️', "Pouvez-vous m'apporter mes lunettes ?": '👓',
+  'Pouvez-vous ouvrir la fenêtre ?': '🪟', 'Pouvez-vous éteindre la lumière ?': '💡',
+  'Je voudrais être seule un moment.': '🚪', 'Pouvez-vous recharger la tablette ?': '🔌',
+  // Santé
+  "J'ai mal à la tête.": '🤕', "J'ai mal au ventre.": '😣', "J'ai la nausée.": '🤢',
+  "J'ai des vertiges.": '😵‍💫', "Je n'ai pas pris mes médicaments.": '💊',
+  "J'ai déjà pris mes médicaments.": '✅', 'Ce médicament ne me convient pas.': '🚫',
+  'Je voudrais parler au médecin.': '🩺', 'Je suis allergique.': '⚠️',
+  "Ça va mieux aujourd'hui.": '📈', "Ça va moins bien aujourd'hui.": '📉',
+  // Émotions
+  'Je suis contente.': '😊', 'Je suis triste.': '😢', 'Je suis inquiète.': '😟',
+  'Je suis en colère.': '😠', "J'en ai assez.": '😤', 'Je suis découragée.': '😞',
+  'Ça me fait plaisir.': '😃', 'Je vous aime.': '❤️', "Merci d'être là.": '🤗',
+  'Ne vous inquiétez pas pour moi.': '🙂',
+  // Politesse
+  'Bonjour.': '👋', 'Bonsoir.': '🌙', 'Au revoir.': '👋', 'Merci beaucoup.': '🙏',
+  "S'il vous plaît.": '🙏', 'Excusez-moi.': '🙇‍♀️', 'Bonne journée.': '☀️', 'Enchantée.': '🤝',
+  'Comment allez-vous ?': '💬', 'À bientôt.': '👋',
+  // Personnes
+  'Je voudrais voir ma famille.': '👨‍👩‍👧', 'Pouvez-vous appeler ma famille ?': '📞',
+  "Je voudrais parler à l'infirmière.": '👩‍⚕️', "Je voudrais voir l'orthophoniste.": '🗣️',
+  'Qui est venu me voir ?': '❓', 'Quand vient la prochaine visite ?': '📅',
+  // Repas
+  "C'est très bon.": '😋', "Je n'aime pas ça.": '👎', "Je n'ai plus faim.": '🙅‍♀️',
+  "Encore un peu, s'il vous plaît.": '➕', 'Pouvez-vous couper ma viande ?': '🔪',
+  'Je voudrais un café.': '☕', "Je voudrais un verre d'eau.": '💧', "C'est trop chaud.": '🔥',
+  "C'est trop salé.": '🧂',
+  // Sorties
+  'Je voudrais sortir.': '🌳', 'Je voudrais rentrer.': '🏠', 'On peut faire une pause ?': '⏸️',
+  "Je voudrais m'asseoir.": '🪑', 'Où sont les toilettes ?': '🚻', 'Combien ça coûte ?': '💶',
+  'Je voudrais payer par carte.': '💳', "Pouvez-vous m'aider à porter ceci ?": '🛍️',
+  // Douleur (écran Douleur › Combien ?)
+  'La douleur augmente.': '📈', 'La douleur diminue.': '📉', "C'est une douleur constante.": '➖',
+  'La douleur va et vient.': '🔄', 'Ça lance.': '⚡', 'Ça brûle.': '🔥', 'Ça serre.': '🗜️',
+  'Ça pique.': '📌', "J'ai besoin d'un antidouleur.": '💊', "L'antidouleur ne fait pas effet.": '🚫',
 };

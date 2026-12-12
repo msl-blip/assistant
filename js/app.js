@@ -16,6 +16,7 @@ function fusionner(d) {
     reglages: { ...base.reglages, ...(d.reglages || {}) },
     historique: Array.isArray(d.historique) ? d.historique : [],
     favoris: Array.isArray(d.favoris) ? d.favoris : [],
+    icones: d.icones && typeof d.icones === 'object' ? d.icones : {},
     appris: d.appris && d.appris.mots ? d.appris : base.appris,
   };
 }
@@ -181,8 +182,17 @@ function allerEcran(nom) {
   ({ phrases: rendrePhrases, clavier: rendreClavier, douleur: rendreDouleur, historique: rendreHistorique, reglages: rendreReglages })[nom]();
 }
 
+// Icône d'une phrase : celle choisie dans le mode proche, sinon celle du contenu de départ.
+function icoPour(t) {
+  if (Object.prototype.hasOwnProperty.call(etat.icones, t)) return etat.icones[t];
+  return ICONES_DE_BASE[t] || '';
+}
+function avecIco(t) {
+  const ico = icoPour(t);
+  return `${ico ? `<span class="ico">${esc(ico)}</span>` : ''}<span class="txt">${esc(t)}</span>`;
+}
 function boutonPhrase(t, cls = '') {
-  return `<button class="${cls}" data-act="dire" data-texte="${esc(t)}">${esc(t)}</button>`;
+  return `<button class="${cls}" data-act="dire" data-texte="${esc(t)}">${avecIco(t)}</button>`;
 }
 
 function rendrePhrases() {
@@ -271,7 +281,7 @@ function rendreDouleur() {
 
 function rendreHistorique() {
   const ligne = t => `<div class="ligne">
-      <button class="dire" data-act="dire" data-texte="${esc(t)}">${esc(t)}</button>
+      <button class="dire" data-act="dire" data-texte="${esc(t)}">${avecIco(t)}</button>
       <button class="epingle ${etat.favoris.includes(t) ? 'oui' : ''}" data-act="epingler" data-texte="${esc(t)}" aria-label="Épingler">★</button>
     </div>`;
   $('#ecran-historique').innerHTML = `
@@ -288,7 +298,7 @@ function ouvrirUrgence() {
   const el = $('#urgence');
   el.innerHTML = `
     <div class="haut"><button class="fermer" data-act="fermer-urgence">✕ Fermer</button><h2>⚠ Urgence</h2></div>
-    <div class="grille-urgence">${phrases.map(p => `<button data-act="dire" data-texte="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
+    <div class="grille-urgence">${phrases.map(p => `<button data-act="dire" data-texte="${esc(p)}">${avecIco(p)}</button>`).join('')}</div>`;
   el.hidden = false;
 }
 
@@ -387,11 +397,12 @@ function rendreEditionTheme() {
     <div class="barre-titre"><button data-act="fin-edition">← Retour</button><h2>Modifier le thème</h2></div>
     <div class="panneau">
       <div class="champ"><label>Nom</label><input class="texte" data-champ-theme="nom" value="${esc(t.nom)}"><span></span></div>
-      <div class="champ"><label>Icône (emoji)</label><input class="texte" data-champ-theme="ico" value="${esc(t.ico || '')}" maxlength="4"><span></span></div>
+      <div class="champ"><label>Icône (emoji)</label><input class="texte" data-champ-theme="ico" value="${esc(t.ico || '')}" maxlength="16"><span></span></div>
     </div>
     <div class="panneau">
-      <h3>Phrases (modifier le texte directement)</h3>
-      ${t.phrases.map((p, i) => `<div class="edit-ligne">
+      <h3>Phrases : icône (emoji, facultative) et texte, modifiables directement</h3>
+      ${t.phrases.map((p, i) => `<div class="edit-ligne avec-ico">
+        <input class="texte ico-champ" data-champ-ico="${i}" value="${esc(icoPour(p))}" maxlength="16" aria-label="Icône">
         <input class="texte" data-champ-phrase="${i}" value="${esc(p)}">
         <button data-act="phrase-monter" data-i="${i}" aria-label="Monter">↑</button>
         <button data-act="phrase-descendre" data-i="${i}" aria-label="Descendre">↓</button>
@@ -543,7 +554,15 @@ document.addEventListener('change', e => {
   else if (t.dataset.champTheme) { etat.themes[themeEdite][t.dataset.champTheme] = t.value.trim(); sauver(); }
   else if (t.dataset.champPhrase !== undefined) {
     const i = +t.dataset.champPhrase, v = t.value.trim();
-    if (v) etat.themes[themeEdite].phrases[i] = v;
+    const ancien = etat.themes[themeEdite].phrases[i];
+    if (v && v !== ancien) {
+      etat.icones[v] = icoPour(ancien);          // l'icône suit la phrase modifiée
+      etat.themes[themeEdite].phrases[i] = v;
+    }
+    sauver();
+  } else if (t.dataset.champIco !== undefined) {
+    const p = etat.themes[themeEdite].phrases[+t.dataset.champIco];
+    etat.icones[p] = t.value.trim();             // vide = pas d'icône
     sauver();
   } else if (t.id === 'fichier-import' && t.files[0]) {
     t.files[0].text().then(txt => {
