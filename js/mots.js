@@ -63,10 +63,13 @@ const ONGLETS_MOTS = [
     { p: 'je', pers: 0, i: '🙋‍♀️' }, { p: 'tu', pers: 1, i: '👉' }, { p: 'il', pers: 2, i: '👨' }, { p: 'elle', pers: 2, i: '👩' },
     { p: 'on', pers: 2, i: '👥' }, { p: 'nous', pers: 3, i: '👫' }, { p: 'vous', pers: 4, i: '👨‍👩‍👧' }, { p: 'ils', pers: 5, i: '👬' },
     { p: 'elles', pers: 5, i: '👭' }, { m: 'me', i: '👈', ensuite: 'actions' }, { m: 'moi', i: '🙋‍♀️' },
+    { ouvrir: 'proches', l: 'Mes proches', i: '🫂' },
   ]},
-  // Proches à part : la liste peut s'allonger sans limite (le panneau défile)
-  { id: 'proches', nom: 'Proches', ico: '🫂', c: '#e57fb0', mots: PROCHES.map(([nom, g, i]) => ({ nom, g, i })) },
-  { id: 'actions', nom: 'Actions', ico: '🏃', c: '#d35fd3', mots: VERBES.map(v => ({ v })) },
+  // Proches : sous-liste ouverte par la case « Mes proches » de « Qui » (pas dans la colonne des catégories) ;
+  // elle peut s'allonger sans limite (le panneau défile)
+  { id: 'proches', nom: 'Mes proches', ico: '🫂', c: '#f39c34', parent: 'qui', mots: PROCHES.map(([nom, g, i]) => ({ nom, g, i })) },
+  { id: 'actions', nom: 'Actions', ico: '🏃', c: '#d35fd3', mots: VERBES.slice(0, 20).map(v => ({ v })) },
+  { id: 'actions2', nom: 'Actions +', ico: '➕', c: '#d35fd3', mots: VERBES.slice(20).map(v => ({ v })) },
   { id: 'ressentis', nom: 'Ressentis', ico: '😊', c: '#4aa3df', mots: [
     { m: 'mal', aux: 'avoir', i: '🤕', ensuite: 'corps' }, { m: 'faim', aux: 'avoir', i: '🍽️' }, { m: 'soif', aux: 'avoir', i: '🥤' }, { m: 'froid', aux: 'avoir', i: '🥶' },
     { m: 'chaud', aux: 'avoir', i: '🥵' }, { m: 'sommeil', aux: 'avoir', i: '😴' }, { m: 'besoin de', aux: 'avoir', i: '🙏', ensuite: 'actions' }, { m: 'envie de', aux: 'avoir', i: '✨', ensuite: 'actions' },
@@ -227,13 +230,13 @@ function rendreMots() {
   const ancienneGrille = $('#ecran-mots .grille-mots');
   const defilement = ancienneGrille && ancienneGrille.dataset.onglet === og.id ? ancienneGrille.scrollTop : 0;
   $('#ecran-mots').innerHTML = `<div class="mots-cadre" style="--c:${og.c}">
-    <div class="onglets-mots">${ONGLETS_MOTS.map(o =>
-      `<button class="${o.id === og.id ? 'actif' : ''}" style="--c:${o.c}" data-act="onglet-mots" data-id="${o.id}"><span class="ico">${o.ico}</span><span>${esc(o.nom)}</span></button>`).join('')}</div>
+    <div class="onglets-mots">${ONGLETS_MOTS.filter(o => !o.parent).map(o =>
+      `<button class="${o.id === og.id || o.id === og.parent ? 'actif' : ''}" style="--c:${o.c}" data-act="onglet-mots" data-id="${o.id}"><span class="ico">${o.ico}</span><span>${esc(o.nom)}</span></button>`).join('')}</div>
     <div class="panneau-mots">
-      <h3 class="titre-mots">${og.ico} ${esc(og.nom)}</h3>
+      <div class="titre-ligne">${og.parent ? `<button class="retour-mots" data-act="onglet-mots" data-id="${og.parent}">← Retour</button>` : ''}<h3 class="titre-mots">${og.ico} ${esc(og.nom)}</h3></div>
       <div class="grille-mots" data-onglet="${og.id}">${og.mots.map((e, i) => {
         const ico = e.i || (e.v && e.v[1]) || '';
-        return `<button style="--c:${og.c}" data-act="mot" data-onglet="${og.id}" data-i="${i}"><span class="ico">${ico}</span><span class="txt">${esc(libelle(e, ctx))}</span></button>`;
+        return `<button class="${e.ouvrir ? 'dossier' : ''}" style="--c:${og.c}" data-act="mot" data-onglet="${og.id}" data-i="${i}"><span class="ico">${ico}</span><span class="txt">${esc(libelle(e, ctx))}${e.ouvrir ? ' ›' : ''}</span></button>`;
       }).join('')}</div>
     </div>
   </div>`;
@@ -245,6 +248,7 @@ function choisirOngletMots(id) { ongletMots = id; rendreMots(); }
 function insererMot(idOnglet, i) {
   const og = ONGLETS_MOTS.find(o => o.id === idOnglet), e = og && og.mots[i];
   if (!e) return;
+  if (e.ouvrir) { choisirOngletMots(e.ouvrir); return; }   // « Mes proches » : ouvre la sous-liste
   if (e.question) { ongletMots = 'qui'; taper('?'); return; }
   const ancien = message, ctx = analyserPhrase(message);
   let ajout = motsPour(e, ctx);

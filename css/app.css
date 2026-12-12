@@ -408,6 +408,9 @@ body.clair .onglets-mots { background: #d5dce3; }
 .onglets-mots button.actif { background: var(--fond-mots); color: var(--texte); outline: 0; }
 .panneau-mots { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: var(--ecart);
   background: var(--fond-mots); border-radius: 0 0 var(--rayon) var(--rayon); }
+.titre-ligne { display: flex; align-items: center; gap: 10px; flex: none; }
+.retour-mots { min-height: 48px; min-width: 0; padding: 0 14px; font-size: 18px; font-weight: 700; flex: none; border-color: var(--c); }
+.grille-mots button.dossier { border-style: dashed; background: color-mix(in srgb, var(--c) 22%, var(--surface)); }
 .titre-mots { margin: 0; font-size: 22px; font-weight: 800; color: var(--c); flex: none; }
 body.clair .titre-mots { color: color-mix(in srgb, var(--c) 55%, #000); }
 .grille-mots button { background: var(--surface); }
@@ -425,6 +428,7 @@ body.clair .titre-mots { color: color-mix(in srgb, var(--c) 55%, #000); }
   .onglets-mots button.actif { font-size: 12px; font-weight: 800; }
   .panneau-mots { min-width: 0; padding: 8px; border-radius: 0 var(--rayon) var(--rayon) 0; }
   .titre-mots { font-size: 18px; padding-left: 2px; }
+  .retour-mots { min-height: 44px; padding: 0 10px; font-size: 15px; }
   .grille-mots { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 92px;
     gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
   .grille-mots button { font-size: 16px; border-width: 2px; }
