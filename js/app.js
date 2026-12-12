@@ -40,12 +40,18 @@ const MIGRATIONS = [
   // ajout : [thème, phrase à insérer, phrase après laquelle l'insérer (sinon à la fin)]
   ['aider-manger', {}, ['repas', "Peux-tu m'aider à manger ?", 'Peux-tu couper ma viande ?']],
   ['c-est-froid', {}, ['repas', "C'est froid.", "C'est trop chaud."]],
+  // retrait : [thème, phrases à retirer]
+  ['sans-oui-non', {}, null, ['conversation', ['Oui.', 'Non.']]],   // désormais en tête du rail
 ];
 function migrer(e, d) {
   const faites = Array.isArray(d.migrations) ? d.migrations : [];
   const anciennesDonnees = Object.keys(d).length > 0;
-  for (const [nom, table, ajout] of MIGRATIONS) {
+  for (const [nom, table, ajout, retrait] of MIGRATIONS) {
     if (!anciennesDonnees || faites.includes(nom)) continue;
+    if (retrait) {
+      const th = e.themes.find(t => t.id === retrait[0]);
+      if (th) th.phrases = th.phrases.filter(p => !retrait[1].includes(p));
+    }
     if (ajout) {
       const [idTheme, phrase, apres] = ajout;
       const th = e.themes.find(t => t.id === idTheme);

@@ -4,7 +4,7 @@ const CONTENU_INITIAL = {
   version: 1,
   themes: [
     { id: 'conversation', nom: 'Conversation', ico: '💬', phrases: [
-      'Oui.', 'Non.', 'Je ne sais pas.', 'Peut-être.',
+      'Je ne sais pas.', 'Peut-être.',
       "Laisse-moi le temps d'écrire.", "Tu m'as mal comprise.",
       'Peux-tu répéter, s\'il te plaît ?', "Attends, je n'ai pas fini.",
       'Je comprends ce que tu dis.', 'Je ne peux pas parler, j\'utilise cette tablette.',
@@ -68,7 +68,7 @@ const CONTENU_INITIAL = {
   favoris: [],      // phrases épinglées
   icones: {},       // icône choisie par phrase (texte → emoji), prioritaire sur ICONES_DE_BASE
   appris: { mots: {}, suites: {} }, // prédiction : fréquences des mots et des enchaînements
-  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid'],  // conversions déjà appliquées aux données
+  migrations: ['tutoiement', 'pas-assez-sale', 'aider-manger', 'c-est-froid', 'sans-oui-non'],  // conversions déjà appliquées aux données
 };
 
 // Enchaînements fréquents proposés avant tout apprentissage (le mot suivant le plus probable).
