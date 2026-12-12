@@ -507,6 +507,15 @@ const ACTIONS = {
   'onglet-mots': el => choisirOngletMots(el.dataset.id),
   'tout-effacer'() { message = ''; majMessage(); },
   repeter() { etat.historique[0] ? dire(etat.historique[0]) : toast('Aucune phrase à répéter.'); },
+  'dire-vite': el => dire(el.dataset.texte, { histo: false }),   // Oui / Non : sans toucher la phrase en cours
+  envoyer() {
+    // phrase en cours, sinon la dernière dite ; menu de partage d'Android (WhatsApp, SMS, e-mail…)
+    const texte = message.trim() || etat.historique[0];
+    if (!texte) return toast('Écris ou choisis une phrase à envoyer.');
+    if (navigator.share) navigator.share({ text: texte }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(texte).then(() => toast('Phrase copiée : colle-la dans un message.'), () => toast('Envoi impossible sur cet appareil.'));
+    else toast('Envoi impossible sur cet appareil.');
+  },
   urgence: ouvrirUrgence,
   'fermer-urgence'() { $('#urgence').hidden = true; },
   ecran: el => allerEcran(el.dataset.ecran),

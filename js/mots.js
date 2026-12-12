@@ -8,7 +8,7 @@
 // Proches : prénom, genre (accords), emoji. À compléter (mode proche, plus tard).
 const PROCHES = [
   ['Fabien', 'm', '💑'], ['Giulia', 'f', '👧'], ['Alessio', 'm', '👦'], ['Giuliano', 'm', '👴'],
-  ['Bernard', 'm', '👨'], ['Christiane', 'f', '👩'], ['Cécile', 'f', '👩'], ['Elodie', 'f', '👩'], ['Gabi', 'f', '🙂'],
+  ['Bernard', 'm', '👨'], ['Christiane', 'f', '👩'], ['Cécile', 'f', '👩'], ['Elodie', 'f', '👩'], ['Gabi', 'f', '👩'],
 ];
 
 // Verbes : [infinitif, emoji, présent (je tu il nous vous ils) ou null si régulier en -er, onglet suivant]

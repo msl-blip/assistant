@@ -186,7 +186,7 @@ body.droitier .calque .haut { flex-direction: row-reverse; }
   .actions button { font-size: 18px; }
   .pave { grid-template-columns: repeat(3, 84px); gap: 8px; }
   .pave button { font-size: 28px; min-height: 64px; }
-  #toast { font-size: 18px; bottom: 160px; }
+  #toast { font-size: 18px; bottom: 210px; }
 }
 
 /* Téléphone en portrait : commandes en bas, sous le pouce ; clavier collé au-dessus. */
@@ -289,7 +289,7 @@ body.vue-corps #message { display: none; }
 #maj-appliquer { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
 #maj-fermer { min-width: 64px; }
 @media (max-width: 700px) and (orientation: portrait) {
-  #maj { left: 6px; right: 6px; bottom: 148px; max-width: none; font-size: 16px; padding: 6px 6px 6px 12px; }
+  #maj { left: 6px; right: 6px; bottom: 202px; max-width: none; font-size: 16px; padding: 6px 6px 6px 12px; }
   #maj button { min-height: 48px; font-size: 15px; }
   #maj-fermer { min-width: 48px; }
 }
@@ -334,4 +334,25 @@ body.vue-corps #message { display: none; }
   .grille-mots { gap: 4px; }
   .grille-mots button { font-size: 14px; gap: 0; flex-direction: row; gap: 6px; border-radius: 10px; border-width: 2px; }
   .grille-mots .ico { font-size: 22px; }
+}
+
+/* ---------- Oui / Non toujours à portée (en tête du rail) ---------- */
+#rail { grid-template-rows: auto 1fr; }
+#rail .rapide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--ecart); }
+#rail .rapide button { flex-direction: row; gap: 8px; min-height: 80px; font-size: 30px; }
+#rail .rapide button span { font-size: 22px; font-weight: 700; }
+#rail .rapide .oui { background: color-mix(in srgb, #2e7d32 35%, var(--surface)); border-color: #43a047; }
+#rail .rapide .non { background: color-mix(in srgb, #c62828 30%, var(--surface)); border-color: #e57373; }
+@media (orientation: portrait) {
+  #rail { grid-template-rows: auto auto auto; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #rail .rapide { gap: 6px; }
+  #rail .rapide button { min-height: 48px; font-size: 22px; }
+  #rail .rapide button span { font-size: 17px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #rail .rapide { gap: 5px; }
+  #rail .rapide button { min-height: 40px; font-size: 16px; gap: 3px; }
+  #rail .rapide button span { font-size: 12px; }
 }
