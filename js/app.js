@@ -33,18 +33,25 @@ const MIGRATION_TUTOIEMENT = {
   'Pouvez-vous couper ma viande ?': 'Peux-tu couper ma viande ?',
   "Pouvez-vous m'aider à porter ceci ?": "Peux-tu m'aider à porter ceci ?",
 };
+// Corrections successives du contenu de départ, chacune appliquée une seule fois, dans l'ordre.
+const MIGRATIONS = [
+  ['tutoiement', MIGRATION_TUTOIEMENT],
+  ['pas-assez-sale', { "C'est trop salé.": "Ce n'est pas assez salé." }],
+];
 function migrer(e, d) {
   const faites = Array.isArray(d.migrations) ? d.migrations : [];
-  if (Object.keys(d).length && !faites.includes('tutoiement')) {
-    const m = t => MIGRATION_TUTOIEMENT[t] || t;
+  const anciennesDonnees = Object.keys(d).length > 0;
+  for (const [nom, table] of MIGRATIONS) {
+    if (!anciennesDonnees || faites.includes(nom)) continue;
+    const m = t => table[t] || t;
     e.themes.forEach(th => { th.phrases = th.phrases.map(m); });
     e.historique = e.historique.map(m);
     e.favoris = e.favoris.map(m);
-    for (const [ancien, nouveau] of Object.entries(MIGRATION_TUTOIEMENT)) {
+    for (const [ancien, nouveau] of Object.entries(table)) {
       if (ancien in e.icones) { e.icones[nouveau] = e.icones[ancien]; delete e.icones[ancien]; }
     }
   }
-  e.migrations = ['tutoiement'];
+  e.migrations = MIGRATIONS.map(([nom]) => nom);
   return e;
 }
 
