@@ -2,11 +2,11 @@
 // À chaque nouvelle version publiée, augmenter NUMERO (version mineure : 1.0 → 1.1 → 1.2…).
 // C'est ce numéro qui s'affiche dans Réglages. Les données personnelles (localStorage)
 // ne sont jamais touchées par une mise à jour.
-const NUMERO = '1.2';
+const NUMERO = '1.3';
 const VERSION = 'assistant-' + NUMERO;   // nom du cache
 const FICHIERS = [
   './', 'index.html', 'css/app.css', 'js/donnees.js', 'js/corps.js', 'js/app.js',
-  'data/mots-fr.txt', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
+  'js/mots.js', 'data/mots-fr.txt', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png',
 ];
 
 self.addEventListener('install', e => {

@@ -300,3 +300,38 @@ body.vue-corps #message { display: none; }
 
 /* Numéro de version (écran Réglages) */
 .version { text-align: center; color: var(--texte2); font-size: 16px; margin: 4px 0 0; }
+
+/* ---------- Mots : composer une phrase mot à mot ---------- */
+#ecran-mots.actif { overflow: hidden; }
+.onglets-mots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; flex: none; }
+.onglets-mots button { min-width: 0; min-height: 72px; padding: 4px; font-size: 17px; font-weight: 700; line-height: 1.1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: color-mix(in srgb, var(--c) 18%, var(--surface)); border-color: color-mix(in srgb, var(--c) 55%, var(--bord)); }
+.onglets-mots button .ico { font-size: 26px; line-height: 1; }
+.onglets-mots button.actif { background: var(--c); border-color: var(--c); color: #000; outline: 3px solid var(--texte); outline-offset: -3px; }
+.grille-mots { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); gap: var(--ecart); }
+.grille-mots button { min-width: 0; min-height: 0; padding: 4px; overflow: hidden; text-align: center; line-height: 1.1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 24px; font-weight: 600; border-width: 3px;
+  background: color-mix(in srgb, var(--c) 14%, var(--surface)); border-color: color-mix(in srgb, var(--c) 75%, var(--bord)); }
+.grille-mots .ico { font-size: 40px; line-height: 1; }
+.grille-mots .txt { overflow-wrap: anywhere; }
+
+/* Téléphone en portrait : onglets sur 2 rangées, grille 4 × 5 */
+@media (max-width: 700px) and (orientation: portrait) {
+  .onglets-mots { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .onglets-mots button { min-height: 44px; flex-direction: row; gap: 4px; font-size: 13px; border-width: 2px; border-radius: 10px; }
+  .onglets-mots button .ico { font-size: 18px; }
+  .grille-mots { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; }
+  .grille-mots button { font-size: 16px; gap: 2px; border-radius: 12px; }
+  .grille-mots .ico { font-size: 30px; }
+}
+/* Téléphone en paysage : onglets sur une rangée basse */
+@media (max-height: 500px) and (orientation: landscape) {
+  .onglets-mots { gap: 4px; }
+  .onglets-mots button { min-height: 36px; flex-direction: row; gap: 3px; font-size: 12px; border-width: 2px; border-radius: 8px; }
+  .onglets-mots button .ico { font-size: 15px; }
+  .grille-mots { gap: 4px; }
+  .grille-mots button { font-size: 14px; gap: 0; flex-direction: row; gap: 6px; border-radius: 10px; border-width: 2px; }
+  .grille-mots .ico { font-size: 22px; }
+}

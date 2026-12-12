@@ -1,0 +1,256 @@
+// Écran « Mots » : composer une phrase mot à mot, sans clavier.
+// La grille affiche une catégorie (onglet) à la fois et passe d'elle-même à la catégorie
+// la plus probable ensuite (je → actions → choses…). Les verbes sont conjugués selon le
+// sujet déjà présent dans la phrase, et les adjectifs accordés (au féminin pour « je »).
+// Les mots composés s'ajoutent au message commun : Parler, Effacer mot, l'historique… fonctionnent comme ailleurs.
+
+/* ================= Vocabulaire ================= */
+// Proches : prénom, genre (accords), emoji. À compléter (mode proche, plus tard).
+const PROCHES = [
+  ['Fabien', 'm', '💑'], ['Giulia', 'f', '👧'], ['Alessio', 'm', '👦'], ['Giuliano', 'm', '👴'],
+  ['Bernard', 'm', '👨'], ['Christiane', 'f', '👩'], ['Cécile', 'f', '👩'], ['Elodie', 'f', '👩'], ['Gabi', 'f', '🙂'],
+];
+
+// Verbes : [infinitif, emoji, présent (je tu il nous vous ils) ou null si régulier en -er, onglet suivant]
+const VERBES = [
+  ['être', '🟰', 'suis es est sommes êtes sont', 'ressentis'],
+  ['avoir', '🤲', 'ai as a avons avez ont', 'ressentis'],
+  ['vouloir', '🙏', 'veux veux veut voulons voulez veulent', 'actions'],
+  ['pouvoir', '💪', 'peux peux peut pouvons pouvez peuvent', 'actions'],
+  ['aller', '➡️', 'vais vas va allons allez vont', 'lieux'],
+  ['faire', '🛠️', 'fais fais fait faisons faites font', 'petits'],
+  ['aimer', '❤️', null, 'actions'],
+  ['manger', '🍽️', null, 'choses'],
+  ['boire', '🥤', 'bois bois boit buvons buvez boivent', 'choses'],
+  ['dormir', '😴', 'dors dors dort dormons dormez dorment', 'lieux'],
+  ['aider', '🤝', null, 'qui'],
+  ['venir', '👋', 'viens viens vient venons venez viennent', 'lieux'],
+  ['voir', '👀', 'vois vois voit voyons voyez voient', 'qui'],
+  ['regarder', '📺', null, 'choses'],
+  ['écouter', '👂', null, 'choses'],
+  ['parler', '🗣️', null, 'petits'],
+  ['appeler', '📞', 'appelle appelles appelle appelons appelez appellent', 'qui'],
+  ['prendre', '✋', 'prends prends prend prenons prenez prennent', 'choses'],
+  ['sortir', '🚪', 'sors sors sort sortons sortez sortent', 'lieux'],
+  ['rentrer', '🏠', null, 'lieux'],
+  // Actions +
+  ['attendre', '⏳', 'attends attends attend attendons attendez attendent', 'lieux'],
+  ['comprendre', '💡', 'comprends comprends comprend comprenons comprenez comprennent', 'petits'],
+  ['savoir', '🧠', 'sais sais sait savons savez savent', 'petits'],
+  ['dire', '💬', 'dis dis dit disons dites disent', 'petits'],
+  ['penser', '💭', null, 'petits'],
+  ['devoir', '☝️', 'dois dois doit devons devez doivent', 'actions'],
+  ['finir', '🏁', 'finis finis finit finissons finissez finissent', 'petits'],
+  ['ouvrir', '🔓', 'ouvre ouvres ouvre ouvrons ouvrez ouvrent', 'choses'],
+  ['fermer', '🔒', null, 'choses'],
+  ['mettre', '👕', 'mets mets met mettons mettez mettent', 'choses'],
+  ['lire', '📖', 'lis lis lit lisons lisez lisent', 'choses'],
+  ['téléphoner', '📱', null, 'qui'],
+  ['marcher', '🚶', null, 'lieux'],
+  ['changer', '🔄', null, 'choses'],
+  ['se reposer', '🛋️', null, 'lieux'],
+  ['se lever', '🧍', 'lève lèves lève levons levez lèvent', 'petits'],
+  ['se coucher', '🛏️', null, 'lieux'],
+  ['se laver', '🚿', null, 'petits'],
+  ["s'habiller", '👗', null, 'petits'],
+  ["s'asseoir", '🪑', 'assieds assieds assied asseyons asseyez asseyent', 'lieux'],
+];
+
+// Adjectif : { a: 'masculin', f: 'féminin' (si irrégulier), inv: true (invariable) }
+// Mot simple : { m: 'texte' }. Champ « ensuite » : onglet à afficher après.
+const ONGLETS_MOTS = [
+  { id: 'qui', nom: 'Qui', ico: '🙋', c: '#f39c34', mots: [
+    { p: 'je', pers: 0, i: '🙋‍♀️' }, { p: 'tu', pers: 1, i: '👉' }, { p: 'il', pers: 2, i: '👨' }, { p: 'elle', pers: 2, i: '👩' },
+    { p: 'on', pers: 2, i: '👥' }, { p: 'nous', pers: 3, i: '👫' }, { p: 'vous', pers: 4, i: '👨‍👩‍👧' }, { p: 'ils', pers: 5, i: '👬' },
+    { p: 'elles', pers: 5, i: '👭' }, { m: 'me', i: '👈', ensuite: 'actions' }, { m: 'moi', i: '🙋‍♀️' },
+    ...PROCHES.map(([nom, g, i]) => ({ nom, g, i })),
+  ]},
+  { id: 'actions', nom: 'Actions', ico: '🏃', c: '#d35fd3', mots: VERBES.slice(0, 20).map(v => ({ v })) },
+  { id: 'actions2', nom: 'Actions +', ico: '➕', c: '#d35fd3', mots: VERBES.slice(20).map(v => ({ v })) },
+  { id: 'ressentis', nom: 'Ressentis', ico: '😊', c: '#4aa3df', mots: [
+    { m: 'mal', i: '🤕', ensuite: 'corps' }, { m: 'faim', i: '🍽️' }, { m: 'soif', i: '🥤' }, { m: 'froid', i: '🥶' },
+    { m: 'chaud', i: '🥵' }, { m: 'sommeil', i: '😴' }, { m: 'besoin de', i: '🙏', ensuite: 'actions' }, { m: 'envie de', i: '✨', ensuite: 'actions' },
+    { m: 'peur', i: '😨' }, { a: 'fatigué', i: '🥱' }, { a: 'content', i: '😊' }, { a: 'triste', i: '😢' },
+    { a: 'malade', i: '🤒' }, { a: 'inquiet', f: 'inquiète', i: '😟' }, { a: 'en colère', inv: true, i: '😠' }, { a: 'heureux', f: 'heureuse', i: '😃' },
+    { m: 'bien', i: '👍' }, { m: 'mieux', i: '📈' }, { m: "d'accord", i: '👌' }, { a: 'prêt', i: '✅' },
+  ]},
+  { id: 'choses', nom: 'Choses', ico: '🍽', c: '#e0c341', mots: [
+    { m: "de l'eau", i: '💧' }, { m: 'du café', i: '☕' }, { m: 'du thé', i: '🍵' }, { m: 'à manger', i: '🍽️' },
+    { m: 'à boire', i: '🥤' }, { m: 'du pain', i: '🥖' }, { m: 'un fruit', i: '🍎' }, { m: 'un dessert', i: '🍰' },
+    { m: 'du chocolat', i: '🍫' }, { m: 'de la soupe', i: '🥣' }, { m: 'mes lunettes', i: '👓' }, { m: 'mon téléphone', i: '📱' },
+    { m: 'la télé', i: '📺' }, { m: 'de la musique', i: '🎵' }, { m: 'un livre', i: '📖' }, { m: 'mes médicaments', i: '💊' },
+    { m: 'un mouchoir', i: '🤧' }, { m: 'une couverture', i: '🧣' }, { m: "de l'aide", i: '🆘' }, { m: 'un câlin', i: '🤗' },
+  ]},
+  { id: 'lieux', nom: 'Où · Quand', ico: '📍', c: '#4caf50', mots: [
+    { m: 'ici', i: '📍' }, { m: 'là-bas', i: '👉' }, { m: 'à la maison', i: '🏠' }, { m: 'dehors', i: '🌳' },
+    { m: 'au lit', i: '🛏️' }, { m: 'aux toilettes', i: '🚻' }, { m: 'dans la chambre', i: '🚪' }, { m: 'au salon', i: '🛋️' },
+    { m: 'dans la cuisine', i: '🍳' }, { m: 'au jardin', i: '🌷' }, { m: "à l'hôpital", i: '🏥' }, { m: 'chez le médecin', i: '🩺' },
+    { m: 'maintenant', i: '⏰' }, { m: 'tout de suite', i: '⚡' }, { m: 'plus tard', i: '⏳' }, { m: "aujourd'hui", i: '📅' },
+    { m: 'demain', i: '🌅' }, { m: 'hier', i: '⬅️' }, { m: 'ce matin', i: '🌄' }, { m: 'ce soir', i: '🌙' },
+  ]},
+  { id: 'corps', nom: 'Corps', ico: '🦴', c: '#ef6f6f', mots: [
+    { m: 'à la tête', i: '🤕' }, { m: 'aux yeux', i: '👀' }, { m: "à l'oreille", i: '👂' }, { m: 'aux dents', i: '🦷' },
+    { m: 'à la gorge', i: '🗣️' }, { m: 'au cou', i: '🧣' }, { m: "à l'épaule", i: '🤷' }, { m: 'au bras', i: '💪' },
+    { m: 'à la main', i: '✋' }, { m: 'à la poitrine', i: '🫁' }, { m: 'au cœur', i: '❤️' }, { m: 'au ventre', i: '😣' },
+    { m: 'au dos', i: '🔙' }, { m: 'à la hanche', i: '🦴' }, { m: 'à la jambe', i: '🦵' }, { m: 'au genou', i: '🦿' },
+    { m: 'au pied', i: '🦶' }, { m: 'aux jambes', i: '🦵' }, { m: 'ici', i: '👇' }, { m: 'partout', i: '😫' },
+  ]},
+  { id: 'petits', nom: 'Petits mots', ico: '🧩', c: '#9aa5b1', mots: [
+    { pas: true, m: 'pas', i: '🚫' }, { m: 'encore', i: '🔁' }, { m: 'plus', i: '➕' }, { m: 'très', i: '‼️' },
+    { m: 'un peu', i: '🤏' }, { m: 'beaucoup', i: '💯' }, { m: 'avec', i: '🤝', ensuite: 'qui' }, { m: 'pour', i: '🎁' },
+    { m: 'oui', i: '👍' }, { m: 'non', i: '👎' }, { m: 'merci', i: '🙏' }, { m: "s'il te plaît", i: '🥺' },
+    { m: 'est-ce que', i: '❓', ensuite: 'qui' }, { m: 'quoi', i: '❔' }, { m: 'où', i: '📍', ensuite: 'qui' }, { m: 'qui', i: '👤' },
+    { m: 'quand', i: '🕐', ensuite: 'qui' }, { m: 'pourquoi', i: '🤔', ensuite: 'qui' }, { m: 'comment', i: '🤷', ensuite: 'qui' },
+    { question: true, m: '?', l: 'question ?', i: '❓' },
+  ]},
+];
+
+/* ================= Grammaire ================= */
+const ELISION = { je: "j'", ne: "n'", me: "m'", te: "t'", se: "s'", de: "d'", que: "qu'" };
+const SANS_ELISION = Object.fromEntries(Object.entries(ELISION).map(([a, b]) => [b, a]));
+const H_ASPIRE = new Set(['haut', 'hâte', 'honte', 'hanche', 'huit']);
+const PRONOMS_SUJETS = { je: 0, "j'": 0, tu: 1, il: 2, elle: 2, on: 2, nous: 3, vous: 4, ils: 5, elles: 5 };
+const PRONOMS_REFLECHIS = ['me', 'te', 'se', 'nous', 'vous', 'se'];
+const GENRE_PRONOM = { elle: 'f', elles: 'f' };
+
+function voyelle(mot) {
+  if (!mot) return false;
+  const m = mot.toLowerCase();
+  if (/^h/.test(m)) return !H_ASPIRE.has(m.replace(/[^a-zâ]/g, ''));
+  return /^[aeiouyàâäéèêëîïôöùûüœæ]/.test(m);
+}
+
+// Présent de l'indicatif (6 formes) d'un verbe de la liste
+function conjugaison(v) {
+  const [inf, , formes] = v;
+  if (formes) return formes.split(' ');
+  const base = inf.replace(/^(se |s')/, '');
+  const rad = base.slice(0, -2);
+  return [rad + 'e', rad + 'es', rad + 'e', rad + (rad.endsWith('g') ? 'eons' : 'ons'), rad + 'ez', rad + 'ent'];
+}
+const FORMES_CONJUGUEES = new Set(VERBES.flatMap(conjugaison));
+const PRENOMS = new Map(PROCHES.map(([n, g]) => [n, g]));
+
+// Découpe en mots, en séparant les élisions : « j'ai » → « j' » + « ai »
+function decouper(texte) {
+  return texte.trim() ? texte.trim().split(/\s+/).flatMap(c => c.match(/[^']*'|[^']+/g)) : [];
+}
+function assembler(mots) {
+  return mots.reduce((s, m) => s + (s && !s.endsWith("'") ? ' ' : '') + m, '');
+}
+// Élisions automatiques dans les deux sens : je + ai → j'ai ; j' + suis → je suis
+function elider(mots) {
+  for (let i = 0; i < mots.length - 1; i++) {
+    const m = mots[i].toLowerCase(), suivant = mots[i + 1];
+    if (ELISION[m] && voyelle(suivant)) mots[i] = ELISION[m];
+    else if (SANS_ELISION[m] && !voyelle(suivant) && !(m === "s'" && /^ils?$/i.test(suivant))) mots[i] = SANS_ELISION[m];
+  }
+  return mots;
+}
+
+// Analyse de la phrase en cours (après le dernier . ! ?) : sujet, genre, verbe déjà conjugué ?
+function analyserPhrase(texte) {
+  const fin = Math.max(texte.lastIndexOf('.'), texte.lastIndexOf('!'), texte.lastIndexOf('?'));
+  const avant = texte.slice(0, fin + 1);
+  const mots = decouper(texte.slice(fin + 1));
+  let pers = null, genre = 'm', conj = false;
+  mots.forEach((m, i) => {
+    const b = m.toLowerCase();
+    if (b in PRONOMS_SUJETS && !(i > 0 && mots[i - 1].toLowerCase() === "s'")) {
+      pers = PRONOMS_SUJETS[b];
+      genre = pers === 0 ? 'f' : (GENRE_PRONOM[b] || 'm');   // « je » : elle-même, au féminin
+      conj = false;
+    } else if (PRENOMS.has(m) && !conj) { pers = 2; genre = PRENOMS.get(m); }
+    // « où », « quand »… en début de phrase : le verbe suit directement (où est Fabien)
+    else if (pers === null && /^(où|quand|comment|pourquoi|qui|quoi|combien)$/.test(b)) pers = 2;
+    else if (pers !== null && FORMES_CONJUGUEES.has(b)) conj = true;
+  });
+  return { avant, mots, pers, genre, conj };
+}
+
+// Mots à ajouter pour une case de la grille, selon le contexte
+function motsPour(e, ctx) {
+  if (e.p) return [e.p];
+  if (e.nom) return [e.nom];
+  if (e.v) {
+    const [inf] = e.v, refl = /^(se |s')/.test(inf), base = inf.replace(/^(se |s')/, '');
+    const p = ctx.pers ?? 2;
+    if (ctx.pers !== null && !ctx.conj) {
+      const forme = conjugaison(e.v)[ctx.pers];
+      return refl ? [PRONOMS_REFLECHIS[ctx.pers], forme] : [forme];
+    }
+    return refl ? [PRONOMS_REFLECHIS[p], base] : [base];
+  }
+  if (e.a) {
+    if (e.inv) return decouper(e.a);
+    const pluriel = ctx.pers !== null && ctx.pers >= 3;
+    let mot = ctx.genre === 'f' ? (e.f || e.a + (e.a.endsWith('e') ? '' : 'e')) : e.a;
+    if (pluriel && !/[sx]$/.test(mot)) mot += 's';
+    return [mot];
+  }
+  return decouper(e.m);
+}
+function libelle(e, ctx) {
+  if (e.l) return e.l;
+  return assembler(elider(motsPour(e, ctx)));
+}
+
+// « pas » : la négation encadre le dernier verbe conjugué (je veux → je ne veux pas)
+function nier(mots) {
+  let iv = -1;
+  for (let i = mots.length - 1; i >= 0; i--) if (FORMES_CONJUGUEES.has(mots[i].toLowerCase())) { iv = i; break; }
+  if (iv < 0 || /^n(e|')$/i.test(mots[iv - 1] || '') || /^n(e|')$/i.test(mots[iv - 2] || '')) return [...mots, 'pas'];
+  const debut = ['me', "m'", 'te', "t'", 'se', "s'"].includes((mots[iv - 1] || '').toLowerCase()) ? iv - 1 : iv;
+  return [...mots.slice(0, debut), 'ne', ...mots.slice(debut, iv + 1), 'pas', ...mots.slice(iv + 1)];
+}
+
+/* ================= Écran ================= */
+let ongletMots = 'qui';
+const annulationsMots = [];   // pour que « Effacer mot » retire d'un coup ce qu'une case a ajouté
+
+function rendreMots() {
+  const ctx = analyserPhrase(message);
+  if (!ctx.mots.length && !ctx.avant.trim()) ongletMots = 'qui';
+  const og = ONGLETS_MOTS.find(o => o.id === ongletMots) || ONGLETS_MOTS[0];
+  $('#ecran-mots').innerHTML = `
+    <div class="onglets-mots">${ONGLETS_MOTS.map(o =>
+      `<button class="${o.id === og.id ? 'actif' : ''}" style="--c:${o.c}" data-act="onglet-mots" data-id="${o.id}"><span class="ico">${o.ico}</span><span>${esc(o.nom)}</span></button>`).join('')}</div>
+    <div class="grille-mots">${og.mots.map((e, i) => {
+      const ico = e.i || (e.v && e.v[1]) || '';
+      return `<button style="--c:${og.c}" data-act="mot" data-onglet="${og.id}" data-i="${i}"><span class="ico">${ico}</span><span class="txt">${esc(libelle(e, ctx))}</span></button>`;
+    }).join('')}</div>`;
+}
+
+function choisirOngletMots(id) { ongletMots = id; rendreMots(); }
+
+function insererMot(idOnglet, i) {
+  const og = ONGLETS_MOTS.find(o => o.id === idOnglet), e = og && og.mots[i];
+  if (!e) return;
+  if (e.question) { ongletMots = 'qui'; taper('?'); return; }
+  const ancien = message, ctx = analyserPhrase(message);
+  const ajout = motsPour(e, ctx);
+  const mots = elider(e.pas ? nier(ctx.mots) : [...ctx.mots, ...ajout]);
+  const phrase = assembler(mots);
+  message = ctx.avant + (ctx.avant && !/\s$/.test(ctx.avant) ? ' ' : '') + phrase + (phrase.endsWith("'") ? '' : ' ');
+  annulationsMots.push({ avant: ancien, apres: message });
+  if (annulationsMots.length > 50) annulationsMots.shift();
+  // onglet suivant : selon la case choisie
+  if (e.ensuite) ongletMots = e.ensuite;
+  else if (e.p || (e.nom && !ctx.conj)) ongletMots = 'actions';
+  else if (e.v) ongletMots = e.v[3] || ongletMots;
+  else if (e.pas) ongletMots = 'actions';
+  motTermine(assembler(ajout));
+  majMessage();
+}
+
+// Effacer mot : annule d'un coup le dernier ajout fait depuis la grille, s'il est encore en fin de message
+function annulerDernierMot() {
+  const d = annulationsMots[annulationsMots.length - 1];
+  if (!d || d.apres !== message) return false;
+  annulationsMots.pop();
+  message = d.avant;
+  const ctx = analyserPhrase(message);
+  if (!ctx.mots.length) ongletMots = 'qui';
+  majMessage();
+  return true;
+}

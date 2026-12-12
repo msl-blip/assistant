@@ -203,6 +203,7 @@ function majMessage() {
   $('#message-texte').textContent = message;
   const m = $('#message'); m.scrollTop = m.scrollHeight;
   if (ecranActif === 'clavier') rendreSuggestions();
+  if (ecranActif === 'mots') rendreMots();
 }
 function motTermine(mot) { if (R().lireChaqueMot && mot) dire(mot, { histo: false }); }
 
@@ -238,7 +239,7 @@ function allerEcran(nom) {
   document.body.classList.remove('vue-corps');   // remis par rendreDouleur si besoin
   document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === 'ecran-' + nom));
   document.querySelectorAll('#rail .nav').forEach(b => b.classList.toggle('actif', b.dataset.ecran === nom));
-  ({ phrases: rendrePhrases, clavier: rendreClavier, douleur: rendreDouleur, historique: rendreHistorique, reglages: rendreReglages })[nom]();
+  ({ phrases: rendrePhrases, mots: rendreMots, clavier: rendreClavier, douleur: rendreDouleur, historique: rendreHistorique, reglages: rendreReglages })[nom]();
 }
 
 // Icône d'une phrase : celle choisie dans le mode proche, sinon celle du contenu de départ.
@@ -488,11 +489,22 @@ function deplacer(liste, i, d) {
 const ACTIONS = {
   parler() {
     if (!message.trim()) return toast('Écris ou choisis une phrase.');
+    // Question sans point d'interrogation (« où est Fabien ») : on l'ajoute, pour l'intonation
+    const derniere = message.split(/[.!?]/).pop();
+    if (/^\s*(quoi|où|qui|quand|pourquoi|comment|combien|est-ce)(?=[\s-]|$)/i.test(derniere) && derniere.trim()) {
+      message = message.replace(/\s+$/, '') + ' ? ';
+      majMessage();
+    }
     apprendre(message);
     dire(message);
     if (R().effacerApresParler) { message = ''; majMessage(); }
   },
-  'effacer-mot'() { message = message.replace(/\s+$/, '').replace(/[^\s']*'?$/, ''); majMessage(); },
+  'effacer-mot'() {
+    if (ecranActif === 'mots' && annulerDernierMot()) return;
+    message = message.replace(/\s+$/, '').replace(/[^\s']*'?$/, ''); majMessage();
+  },
+  mot: el => insererMot(el.dataset.onglet, +el.dataset.i),
+  'onglet-mots': el => choisirOngletMots(el.dataset.id),
   'tout-effacer'() { message = ''; majMessage(); },
   repeter() { etat.historique[0] ? dire(etat.historique[0]) : toast('Aucune phrase à répéter.'); },
   urgence: ouvrirUrgence,

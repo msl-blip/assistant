@@ -22,6 +22,7 @@
     </div>
     <div class="col">
       <button class="nav" data-act="ecran" data-ecran="phrases">💬<span>Phrases</span></button>
+      <button class="nav" data-act="ecran" data-ecran="mots">🧩<span>Mots</span></button>
       <button class="nav" data-act="ecran" data-ecran="clavier">⌨<span>Clavier</span></button>
       <button class="nav" data-act="ecran" data-ecran="douleur">🌡<span>Douleur</span></button>
       <button class="nav" data-act="ecran" data-ecran="historique">🕘<span>Historique</span></button>
@@ -32,6 +33,7 @@
   <main id="principal">
     <div id="message" aria-live="polite"><span id="message-texte"></span><span class="curseur"></span></div>
     <section id="ecran-phrases" class="ecran"></section>
+    <section id="ecran-mots" class="ecran"></section>
     <section id="ecran-clavier" class="ecran">
       <div id="suggestions"></div>
       <div id="touches"></div>
@@ -56,6 +58,7 @@
 
 <script src="js/donnees.js"></script>
 <script src="js/corps.js"></script>
+<script src="js/mots.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
